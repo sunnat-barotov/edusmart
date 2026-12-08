@@ -92,7 +92,7 @@
         select_role: 'Нақшро интихоб кунед',
         login_btn: 'Ворид шудан',
         register_btn: 'Сабти ном',
-        demo_hint: 'Рамзи пешфарзи ҳисобҳои омода: 123456',
+        demo_hint: 'Барои ворид шудан почтаи электронӣ ва рамзи худро ворид кунед.',
         pending_requests: 'Дархостҳои воридшавӣ (Заявкаҳо)',
         approve: 'Тасдиқ кардан',
         reject: 'Рад кардан',
@@ -157,7 +157,7 @@
         select_role: 'Выберите роль',
         login_btn: 'Войти',
         register_btn: 'Зарегистрироваться',
-        demo_hint: 'Пароль по умолчанию для готовых аккаунтов: 123456',
+        demo_hint: 'Введите вашу электронную почту и пароль для входа.',
         pending_requests: 'Заявки на регистрацию',
         approve: 'Одобрить',
         reject: 'Отклонить',
@@ -210,7 +210,7 @@
       return 'fb_' + (h >>> 0).toString(16);
     }
 
-    const STORAGE_KEY = 'edusmart_platform_v3';
+    const STORAGE_KEY = 'edusmart_platform_v4';
 
     function loadLocalData() {
       try {
@@ -247,189 +247,23 @@
     }
 
     // =========================================================================
-    // 3. REALISTIC INITIAL SEED DATA
+    // 3. CLEAN PRODUCTION INITIAL DATA (ONLY DIRECTOR ACCOUNT)
     // =========================================================================
     const SEED_USERS = [
-      {
-        id: 'u1', name: 'Амирҷон Раҳимов', email: 'amir@edusmart.tj', role: 'student', classGrade: '10 "А"', avatar: 'АР', passwordPlain: '123456', status: 'approved',
-        birthDate: '2010-04-15', phone: '+992 90 111 22 33', parentName: 'Раҳимов Карим', parentPhone: '+992 93 555 44 11', address: 'ш. Душанбе, н. Сино, кӯч. Борбад 14', homeroomNote: 'Хонандаи аълохон, иштирокчии олимпиадаи математика.', updatedBy: 'Устод Фирдавс Шарипов'
-      },
-      {
-        id: 'u2', name: 'Малика Каримова', email: 'malika@edusmart.tj', role: 'student', classGrade: '10 "А"', avatar: 'МК', passwordPlain: '123456', status: 'approved',
-        birthDate: '2010-08-22', phone: '+992 91 222 33 44', parentName: 'Каримова Зуҳро', parentPhone: '+992 93 777 88 22', address: 'ш. Душанбе, н. И. Сомонӣ, хиёб. Рӯдакӣ 45', homeroomNote: 'Фаъол дар корҳои ҷамъиятии синф ва забонҳои хориҷӣ.', updatedBy: 'Устод Фирдавс Шарипов'
-      },
-      {
-        id: 'u3', name: 'Сомон Ҳалимов', email: 'somon@edusmart.tj', role: 'student', classGrade: '10 "Б"', avatar: 'СҲ', passwordPlain: '123456', status: 'approved',
-        birthDate: '2010-02-10', phone: '+992 98 333 44 55', parentName: 'Ҳалимов Саид', parentPhone: '+992 90 444 55 66', address: 'ш. Душанбе, н. Фирдавсӣ, маҳ. 61', homeroomNote: 'Ба фанни физика ва варзиш шавқи зиёд дорад.', updatedBy: 'Муаллима Нигора Саидова'
-      },
-      { id: 'u4', name: 'Устод Фирдавс Шарипов', email: 'firdavs@edusmart.tj', role: 'teacher', subject: 'Алгебра', homeroomClass: '10 "А"', phone: '+992 93 100 20 30', avatar: 'ФШ', passwordPlain: '123456', status: 'approved' },
-      { id: 'u5', name: 'Муаллима Нигора Саидова', email: 'nigora@edusmart.tj', role: 'teacher', subject: 'Физика', homeroomClass: '10 "Б"', phone: '+992 93 200 30 40', avatar: 'НС', passwordPlain: '123456', status: 'approved' },
-      { id: 'u6', name: 'Рустам Валиев (Директор)', email: 'admin@edusmart.tj', role: 'admin', position: 'Директори мактаб', avatar: 'РВ', passwordPlain: '123456', status: 'approved' },
-      { id: 'u7', name: 'Фарзона Азизова', email: 'farzona@edusmart.tj', role: 'student', classGrade: '10 "А"', avatar: 'ФА', passwordPlain: '123456', status: 'pending', requestedAt: '08.12.2026, 14:20' },
-      { id: 'u8', name: 'Устод Далер Каримов', email: 'daler@edusmart.tj', role: 'teacher', subject: 'Химия', homeroomClass: '', avatar: 'ДК', passwordPlain: '123456', status: 'pending', requestedAt: '08.12.2026, 15:05' }
+      { id: 'u_director', name: 'Директори мактаб', email: 'admin@edusmart.tj', role: 'admin', position: 'Директори мактаб', avatar: 'ДМ', passwordPlain: '123456', status: 'approved' }
     ];
 
-    const SEED_SUBJECTS = [
-      { id: 'sub1', name: 'Алгебра', teacher: 'Устод Фирдавс Шарипов', classGrade: '10 "А"' },
-      { id: 'sub2', name: 'Физика', teacher: 'Муаллима Нигора Саидова', classGrade: '10 "А"' },
-      { id: 'sub3', name: 'Информатика', teacher: 'Устод Сомон Мирзоев', classGrade: '10 "А"' },
-      { id: 'sub4', name: 'Химия', teacher: 'Муаллима Зарина Назарова', classGrade: '10 "А"' },
-      { id: 'sub5', name: 'Забони англисӣ', teacher: 'Муаллима Дилноза Р.', classGrade: '10 "А"' }
-    ];
-
-    const SEED_SCHEDULE = [
-      { id: 'sch1', time: '08:00 - 08:45', subject: 'Алгебра', room: 'Утоқи 304', teacher: 'Устод Фирдавс Ш.', status: 'Гузашт' },
-      { id: 'sch2', time: '08:55 - 09:40', subject: 'Физика', room: 'Лабораторияи 201', teacher: 'Муаллима Нигора С.', status: 'Гузашт' },
-      { id: 'sch3', time: '09:55 - 10:40', subject: 'Информатика', room: 'Синфхонаи IT-1', teacher: 'Устод Сомон М.', status: 'Ҳозир' },
-      { id: 'sch4', time: '10:50 - 11:35', subject: 'Забони англисӣ', room: 'Утоқи 108', teacher: 'Муаллима Дилноза Р.', status: 'Дар пеш' }
-    ];
-
-    const SEED_CALENDAR = [
-      { id: 'cal1', date: '2026-12-08', title: 'Санҷиши фосилавии Алгебра (10 "А")', type: 'Имтиҳон' },
-      { id: 'cal2', date: '2026-12-10', title: 'Супоридани кори лаборатории Физика', type: 'Вазифа' },
-      { id: 'cal3', date: '2026-12-13', title: 'Олимпиадаи мактабӣ аз фанҳои дақиқ', type: 'Олимпиада' },
-      { id: 'cal4', date: '2026-12-25', title: 'Ҷамъбасти чоряки дуюм', type: 'Муҳим' }
-    ];
-
-    const SEED_LESSONS = [
-      {
-        id: 'l1',
-        subject: 'Алгебра',
-        title: 'Функсияҳои квадратӣ ва графики онҳо',
-        teacher: 'Устод Фирдавс Шарипов',
-        classGrade: '10 "А"',
-        date: '08.12.2026',
-        type: 'PDF + Конспект',
-        description: 'Омӯзиши хосиятҳои парабола, ёфтани қуллаи парабола ва нуқтаҳои буриш бо тирҳои координатӣ. Мисолҳо ва машқҳои амалӣ.',
-        fileName: 'Algebra_Parabola_10A.txt',
-        fileMime: 'text/plain',
-        fileData: ''
-      },
-      {
-        id: 'l2',
-        subject: 'Физика',
-        title: 'Қонунҳои Нютон ва динамикаи ҳаракат',
-        teacher: 'Муаллима Нигора Саидова',
-        classGrade: '10 "А"',
-        date: '08.12.2026',
-        type: 'Презентатсия',
-        description: 'Таҳлили қувваҳои соиш, вазнинӣ ва аксуламали такягоҳ бо формулаи F = m * a.',
-        fileName: 'Fizika_Newton_10A.txt',
-        fileMime: 'text/plain',
-        fileData: ''
-      },
-      {
-        id: 'l3',
-        subject: 'Информатика',
-        title: 'Асосҳои алгоритмсозӣ ва Python',
-        teacher: 'Устод Сомон Мирзоев',
-        classGrade: '10 "А"',
-        date: '07.12.2026',
-        type: 'Маводи интерактивӣ',
-        description: 'Сохтани сиклҳои for/while, шартҳои if/else ва функсияҳо дар забони барномасозии Python.',
-        fileName: 'Python_Basics.txt',
-        fileMime: 'text/plain',
-        fileData: ''
-      }
-    ];
-
-    const SEED_ASSIGNMENTS = [
-      {
-        id: 'a1',
-        subject: 'Алгебра',
-        title: 'Ҳалли мисолҳои №142-150 (Муодилаҳои квадратӣ)',
-        classGrade: '10 "А"',
-        deadline: '10.12.2026',
-        status: 'pending',
-        grade: null,
-        studentName: 'Амирҷон Раҳимов',
-        submissionText: '',
-        fileName: '',
-        fileData: ''
-      },
-      {
-        id: 'a2',
-        subject: 'Физика',
-        title: 'Кори лабораторӣ: Ҳисоб кардани шитоби афтиши озод',
-        classGrade: '10 "А"',
-        deadline: '09.12.2026',
-        status: 'submitted',
-        grade: null,
-        studentName: 'Амирҷон Раҳимов',
-        submissionText: 'Натиҷаи таҷриба: g ≈ 9.81 м/с². Ҷадвали ченкуниҳо омода аст.',
-        fileName: '',
-        fileData: ''
-      },
-      {
-        id: 'a3',
-        subject: 'Забони англисӣ',
-        title: 'Эссе: "Technology in Modern Education"',
-        classGrade: '10 "А"',
-        deadline: '05.12.2026',
-        status: 'graded',
-        grade: 5,
-        studentName: 'Амирҷон Раҳимов',
-        submissionText: 'Digital platforms like EduSmart help students learn faster and collaborate effectively.',
-        fileName: '',
-        fileData: ''
-      }
-    ];
-
-    const SEED_EXAMS = [
-      {
-        id: 'ex1',
-        title: 'Санҷиши фосилавӣ: Алгебра ва Асосҳои анализ',
-        subject: 'Алгебра',
-        classGrade: '10 "А"',
-        durationMinutes: 10,
-        questions: [
-          { id: 'q1', type: 'mcq', question: 'Решаҳои муодилаи x² - 7x + 12 = 0 кадомҳоянд?', options: ['x₁ = 3, x₂ = 4', 'x₁ = -3, x₂ = -4', 'x₁ = 2, x₂ = 6', 'x₁ = 1, x₂ = 12'], correctAnswer: 'x₁ = 3, x₂ = 4' },
-          { id: 'q2', type: 'mcq', question: 'Қимати sin(30°) ба чанд баробар аст?', options: ['1', '0.5', '√3/2', '0'], correctAnswer: '0.5' },
-          { id: 'q3', type: 'mcq', question: 'Формулаи дискриминант кадом аст?', options: ['D = b² - 4ac', 'D = b² + 4ac', 'D = -b / 2a', 'D = a² + b²'], correctAnswer: 'D = b² - 4ac' },
-          { id: 'q4', type: 'open', question: 'Агар f(x) = 3x + 5 бошад, f(4) ба чанд баробар аст? (танҳо рақам)', correctAnswer: '17' }
-        ]
-      },
-      {
-        id: 'ex2',
-        title: 'Олимпиадаи мактабӣ: Физикаи умумӣ',
-        subject: 'Физика',
-        classGrade: '10 "А"',
-        durationMinutes: 12,
-        questions: [
-          { id: 'q21', type: 'mcq', question: 'Воҳиди ченкунии қувва дар СИ кадом аст?', options: ['Ҷоул (Ҷ)', 'Нютон (Н)', 'Ватт (Вт)', 'Паскал (Па)'], correctAnswer: 'Нютон (Н)' },
-          { id: 'q22', type: 'mcq', question: 'Суръати рӯшноӣ дар вакуум тақрибан чанд аст?', options: ['300,000 км/с', '150,000 км/с', '340 м/с', '3,000 км/с'], correctAnswer: '300,000 км/с' },
-          { id: 'q23', type: 'open', question: 'Ҷисми 5 кг бо шитоби 2 м/с² ҳаракат мекунад. Қувва чанд Нютон аст? (рақам)', correctAnswer: '10' }
-        ]
-      }
-    ];
-
-    const SEED_EXAM_HISTORY = [
-      { id: 'eh1', studentEmail: 'amir@edusmart.tj', studentName: 'Амирҷон Раҳимов', examTitle: 'Тести диагностикӣ: Информатика', subject: 'Информатика', date: '01.12.2026', scorePercent: 92, correct: 11, total: 12 },
-      { id: 'eh2', studentEmail: 'amir@edusmart.tj', studentName: 'Амирҷон Раҳимов', examTitle: 'Имтиҳони чорякӣ: Таърихи Тоҷикистон', subject: 'Таърих', date: '24.11.2026', scorePercent: 88, correct: 14, total: 16 }
-    ];
-
-    const SEED_LIBRARY = [
-      { id: 'b1', title: 'Алгебра ва асосҳои анализ (Синфи 10)', subject: 'Алгебра', classGrade: '10', type: 'Китоби дарсӣ (PDF)', author: 'Вазорати маориф ва илм', summary: 'Китоби расмии дарсӣ бо машқҳо ва формулаҳои асосӣ барои синфи 10.', fileName: 'Algebra_10_Textbook.txt', fileMime: 'text/plain', fileData: '' },
-      { id: 'b2', title: 'Физика: Механика ва термодинамика', subject: 'Физика', classGrade: '10', type: 'Китоби дарсӣ (PDF)', author: 'А. Қодиров, С. Раҳимов', summary: 'Дастури мукаммал бо масъалаҳои ҳалшуда ва корҳои лабораторӣ.', fileName: 'Fizika_10_Textbook.txt', fileMime: 'text/plain', fileData: '' },
-      { id: 'b3', title: 'Барномасозии муосир бо Python', subject: 'Информатика', classGrade: '9-11', type: 'Дастури электронӣ', author: 'EduSmart Hub', summary: 'Омӯзиши қадам ба қадам барои олимпиадаҳои барномасозӣ.', fileName: 'Python_Guide.txt', fileMime: 'text/plain', fileData: '' },
-      { id: 'b4', title: 'Таърихи халқи тоҷик (Давраи нав)', subject: 'Таърих', classGrade: '10', type: 'Китоби дарсӣ (PDF)', author: 'Академияи илмҳо', summary: 'Санаҳои муҳим, харитаҳо ва таҳлили рӯйдодҳои таърихӣ.', fileName: 'History_10.txt', fileMime: 'text/plain', fileData: '' }
-    ];
-
-    const SEED_ANNOUNCEMENTS = [
-      { id: 'an1', title: 'Олимпиадаи ҷумҳуриявии фаннӣ оғоз меёбад', author: 'Рустам Валиев (Директор)', date: '08.12.2026', tag: 'Муҳим', content: 'Даври мактабии олимпиада аз фанҳои дақиқ рӯзи шанбе соати 09:00 дар толори асосӣ баргузор мегардад.' },
-      { id: 'an2', title: 'Китобҳои нав дар Китобхонаи рақамӣ', author: 'Маъмурият', date: '06.12.2026', tag: 'Навгонӣ', content: 'Маҷмӯаи нави тестҳои ММТ ва дастурҳои видеоӣ ба Digital Library илова карда шуданд.' }
-    ];
-
-    const SEED_MESSAGES = [
-      { id: 'm1', senderEmail: 'firdavs@edusmart.tj', senderName: 'Устод Фирдавс Шарипов', recipientEmail: 'all', text: 'Салом хонандагони азиз! Лутфан мисолҳои Алгебраро то рӯзи панҷшанбе супоред.', time: '10:15', createdAt: 1733634900000 },
-      { id: 'm2', senderEmail: 'nigora@edusmart.tj', senderName: 'Муаллима Нигора Саидова', recipientEmail: 'amir@edusmart.tj', text: 'Амирҷон, кори лаборатории ту хеле хуб иҷро шудааст!', time: '11:30', createdAt: 1733639400000 }
-    ];
-
-    const SEED_ATTENDANCE = [
-      { id: 'att1', date: '2026-12-08', studentEmail: 'amir@edusmart.tj', studentName: 'Амирҷон Раҳимов', subject: 'Алгебра', status: 'present' },
-      { id: 'att2', date: '2026-12-08', studentEmail: 'malika@edusmart.tj', studentName: 'Малика Каримова', subject: 'Алгебра', status: 'present' },
-      { id: 'att3', date: '2026-12-08', studentEmail: 'somon@edusmart.tj', studentName: 'Сомон Ҳалимов', subject: 'Алгебра', status: 'late' }
-    ];
+    const SEED_SUBJECTS = [];
+    const SEED_SCHEDULE = [];
+    const SEED_CALENDAR = [];
+    const SEED_LESSONS = [];
+    const SEED_ASSIGNMENTS = [];
+    const SEED_EXAMS = [];
+    const SEED_EXAM_HISTORY = [];
+    const SEED_LIBRARY = [];
+    const SEED_ANNOUNCEMENTS = [];
+    const SEED_MESSAGES = [];
+    const SEED_ATTENDANCE = [];
 
     // =========================================================================
     // 4. APPLICATION STATE (CLEANLY INITIALIZED)
@@ -480,12 +314,12 @@
       aiApiKey: ''
     };
 
-    // Restore logged-in user (default to Director / first approved user on initial open)
+    // Restore logged-in user ONLY if previously authenticated on this device
     if (savedLocal && savedLocal.currentUserEmail) {
       const found = state.users.find(u => u.email === savedLocal.currentUserEmail && (u.status === 'approved' || !u.status));
-      state.currentUser = found || state.users.find(u => u.status === 'approved' || !u.status) || state.users[0];
+      state.currentUser = found || null;
     } else {
-      state.currentUser = state.users.find(u => u.role === 'admin') || state.users[0];
+      state.currentUser = null;
     }
 
     let timerInterval = null;
@@ -600,29 +434,9 @@
           u.status = 'approved';
           changed = true;
         }
-        if (u.email === 'firdavs@edusmart.tj' && u.homeroomClass === undefined) {
-          u.homeroomClass = '10 "А"';
-          changed = true;
-        }
-        if (u.email === 'nigora@edusmart.tj' && u.homeroomClass === undefined) {
-          u.homeroomClass = '10 "Б"';
-          changed = true;
-        }
       }
       if (changed) saveLocalData();
     }
-
-    window.switchRoleQuick = function (role) {
-      const target = state.users.find(u => u.role === role && u.status === 'approved');
-      if (target) {
-        state.currentUser = target;
-        state.activeTab = 'dashboard';
-        state.mobileMenuOpen = false;
-        saveLocalData();
-        render();
-        showToast(`${t('role_' + role)}: ${target.name}`);
-      }
-    };
 
     window.logoutUser = function () {
       state.currentUser = null;
@@ -656,7 +470,7 @@
         }
         const expectedHash = user.passwordHash || (await hashPassword(user.passwordPlain || '123456'));
         if (passHash !== expectedHash) {
-          state.authError = 'Рамз нодуруст аст! (Барои ҳисобҳои омода: 123456)';
+          state.authError = 'Рамз нодуруст аст! Лутфан дубора санҷед.';
           state.authNotice = '';
           render();
           return;
@@ -764,12 +578,14 @@
     };
 
     window.openAddLessonModal = function () {
-      const subOpts = state.subjects.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
+      const subjectField = state.subjects.length
+        ? `<select name="subject" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">${state.subjects.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('')}</select>`
+        : `<input name="subject" required placeholder="Номи фан (масалан: Алгебра)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />`;
       openModal('Иловаи дарси нав', `
         <form onsubmit="handleAddLesson(event)" class="space-y-4">
           <div>
             <label class="block text-xs font-bold mb-1">Фан</label>
-            <select name="subject" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">${subOpts}</select>
+            ${subjectField}
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">Мавзӯи дарс</label>
@@ -852,12 +668,14 @@
     };
 
     window.openAddAssignmentModal = function () {
-      const subOpts = state.subjects.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
+      const subjectField = state.subjects.length
+        ? `<select name="subject" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">${state.subjects.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('')}</select>`
+        : `<input name="subject" required placeholder="Номи фан (масалан: Физика)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />`;
       openModal('Сохтани вазифаи хонагӣ', `
         <form onsubmit="handleAddAssignment(event)" class="space-y-4">
           <div>
             <label class="block text-xs font-bold mb-1">Фан</label>
-            <select name="subject" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">${subOpts}</select>
+            ${subjectField}
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">Шарти вазифа</label>
@@ -1605,21 +1423,15 @@
                     <input name="extraInfo" placeholder='10 "А" / Физика' class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
                   </div>
                 </div>
-              ` : `
-                <div class="grid grid-cols-3 gap-2 text-[11px] font-bold">
-                  <button type="button" onclick="document.getElementById('login-email').value='admin@edusmart.tj'" class="py-2 rounded-xl bg-blue-50 dark:bg-slate-800 text-blue-900 dark:text-sky-400">Директор</button>
-                  <button type="button" onclick="document.getElementById('login-email').value='firdavs@edusmart.tj'" class="py-2 rounded-xl bg-blue-50 dark:bg-slate-800 text-blue-900 dark:text-sky-400">${t('role_teacher')}</button>
-                  <button type="button" onclick="document.getElementById('login-email').value='amir@edusmart.tj'" class="py-2 rounded-xl bg-blue-50 dark:bg-slate-800 text-blue-900 dark:text-sky-400">${t('role_student')}</button>
-                </div>
-              `}
+              ` : ''}
 
               <div>
                 <label class="block text-xs font-bold mb-1">${t('email')}</label>
-                <input id="login-email" name="email" type="email" required value="${state.authMode === 'login' ? 'admin@edusmart.tj' : ''}" placeholder="email@edusmart.tj" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <input id="login-email" name="email" type="email" required value="" autocomplete="email" placeholder="email@edusmart.tj" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
               </div>
               <div>
                 <label class="block text-xs font-bold mb-1">${t('password')}</label>
-                <input name="password" type="password" required value="${state.authMode === 'login' ? '123456' : ''}" placeholder="******" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <input name="password" type="password" required value="" autocomplete="current-password" placeholder="Рамзи худро ворид кунед" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
               </div>
 
               <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-950 via-blue-800 to-sky-600 text-white font-bold text-sm shadow-lg">
@@ -1732,12 +1544,12 @@
                   <button onclick="openModal('Эълони расмии Директор', '<form onsubmit=\\'publishAnnouncement(event)\\' class=\\'space-y-3\\'><input name=\\'title\\' required placeholder=\\'Сарлавҳа...\\' class=\\'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm\\' /><textarea name=\\'content\\' rows=\\'3\\' required placeholder=\\'Матни эълон...\\' class=\\'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm\\'></textarea><button type=\\'submit\\' class=\\'w-full py-2.5 rounded-xl bg-blue-900 text-white font-bold text-xs\\'>Нашр кардан</button></form>')" class="px-3 py-1.5 rounded-xl bg-blue-900 text-white text-xs font-bold">+ Эълон</button>
                 </div>
                 <div class="space-y-3">
-                  ${state.announcements.slice(0, 3).map(a => `
+                  ${state.announcements.length ? state.announcements.slice(0, 3).map(a => `
                     <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
                       <span class="text-[10px] font-bold text-sky-600">${esc(a.date)} • ${esc(a.author)}</span>
                       <h4 class="font-bold text-sm mt-1">${esc(a.title)}</h4>
                     </div>
-                  `).join('')}
+                  `).join('') : '<p class="text-xs text-slate-500">Ҳанӯз эълоне нашр нашудааст.</p>'}
                 </div>
               </div>
             </div>
@@ -1845,7 +1657,7 @@
       // =======================================================================
       const myPendingTasks = state.assignments.filter(a => a.status === 'pending');
       const myGradedTasks = state.assignments.filter(a => a.status === 'graded' && a.grade);
-      const gpa = myGradedTasks.length ? (myGradedTasks.reduce((s, a) => s + a.grade, 0) / myGradedTasks.length).toFixed(2) : '4.85';
+      const gpa = myGradedTasks.length ? (myGradedTasks.reduce((s, a) => s + a.grade, 0) / myGradedTasks.length).toFixed(2) : '—';
       const myAtt = state.attendance.filter(a => a.studentEmail === u.email);
       const myAttRate = myAtt.length ? Math.round((myAtt.filter(a => a.status === 'present').length / myAtt.length) * 100) : 100;
       const myExams = state.examHistory.filter(h => h.studentEmail === u.email || h.studentName === u.name);
@@ -1901,7 +1713,7 @@
                 <button onclick="setTab('calendar')" class="text-xs font-bold text-sky-600">Ҳамааш</button>
               </div>
               <div class="space-y-2.5">
-                ${state.schedule.map(s => `
+                ${state.schedule.length ? state.schedule.map(s => `
                   <div class="p-3.5 rounded-2xl border ${s.status === 'Ҳозир' ? 'border-sky-500 bg-sky-500/10' : 'border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40'} flex items-center justify-between gap-2">
                     <div>
                       <span class="text-[11px] font-extrabold text-sky-600">${esc(s.time)}</span>
@@ -1910,7 +1722,7 @@
                     </div>
                     <span class="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-blue-900 text-white">${esc(s.status)}</span>
                   </div>
-                `).join('')}
+                `).join('') : '<p class="text-xs text-slate-500">Ҷадвали дарсҳо ҳанӯз ворид нашудааст.</p>'}
               </div>
             </div>
 
@@ -1947,7 +1759,7 @@
             <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
               <h3 class="font-extrabold text-base mb-4">${t('school_announcements')}</h3>
               <div class="space-y-3">
-                ${state.announcements.slice(0, 4).map(a => `
+                ${state.announcements.length ? state.announcements.slice(0, 4).map(a => `
                   <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
                     <div class="flex justify-between items-center text-[11px]">
                       <span class="px-2 py-0.5 rounded-lg bg-blue-900 text-white font-bold">${esc(a.tag)}</span>
@@ -1956,7 +1768,7 @@
                     <h4 class="font-bold text-sm mt-1.5">${esc(a.title)}</h4>
                     <p class="text-xs text-slate-500 mt-1">${esc(a.content)}</p>
                   </div>
-                `).join('')}
+                `).join('') : '<p class="text-xs text-slate-500">Ҳанӯз эълоне нашр нашудааст.</p>'}
               </div>
             </div>
           </div>
@@ -1981,7 +1793,7 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            ${list.map(l => `
+            ${list.length ? list.map(l => `
               <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                 <div>
                   <div class="flex justify-between items-center mb-2">
@@ -2001,7 +1813,7 @@
                   </div>
                 </div>
               </div>
-            `).join('')}
+            `).join('') : '<div class="col-span-full rounded-3xl p-8 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center text-xs text-slate-500">Ҳанӯз ягон дарс илова нашудааст.</div>'}
           </div>
         </div>
       `;
@@ -2016,7 +1828,7 @@
             ${u.role === 'teacher' ? `<button onclick="openAddAssignmentModal()" class="px-4 py-2.5 rounded-xl bg-blue-900 text-white text-xs font-bold">+ Вазифаи нав</button>` : ''}
           </div>
           <div class="space-y-4">
-            ${state.assignments.map(a => `
+            ${state.assignments.length ? state.assignments.map(a => `
               <div class="rounded-3xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="space-y-1.5">
                   <div class="flex items-center gap-2">
@@ -2040,7 +1852,7 @@
                   ` : ''}
                 </div>
               </div>
-            `).join('')}
+            `).join('') : '<div class="rounded-3xl p-8 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center text-xs text-slate-500">Ҳанӯз ягон вазифаи хонагӣ эҷод нашудааст.</div>'}
           </div>
         </div>
       `;
@@ -2113,7 +1925,7 @@
             ${state.currentUser.role === 'teacher' ? `<button onclick="openCreateExamModal()" class="px-4 py-2.5 rounded-xl bg-blue-900 text-white text-xs font-bold">+ Тести нав</button>` : ''}
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            ${state.exams.map(ex => `
+            ${state.exams.length ? state.exams.map(ex => `
               <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                 <div>
                   <div class="flex justify-between text-xs font-bold">
@@ -2124,7 +1936,7 @@
                 </div>
                 <button onclick="startExam('${ex.id}')" class="mt-5 w-full py-3 rounded-2xl bg-gradient-to-r from-blue-900 to-sky-600 text-white font-bold text-xs shadow-md">${t('start_exam')}</button>
               </div>
-            `).join('')}
+            `).join('') : '<div class="col-span-full rounded-3xl p-8 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center text-xs text-slate-500">Ҳанӯз ягон тест сохта нашудааст.</div>'}
           </div>
           <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
             <h4 class="font-extrabold text-sm mb-4">Таърихи имтиҳонҳо</h4>
@@ -2139,14 +1951,14 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                  ${state.examHistory.map(h => `
+                  ${state.examHistory.length ? state.examHistory.map(h => `
                     <tr>
                       <td class="py-3 font-bold">${esc(h.examTitle)}</td>
                       <td class="py-3">${esc(h.subject)}</td>
                       <td class="py-3 text-slate-500">${esc(h.date)}</td>
                       <td class="py-3"><span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 font-extrabold">${h.scorePercent}%</span></td>
                     </tr>
-                  `).join('')}
+                  `).join('') : '<tr><td colspan="4" class="py-6 text-center text-slate-400">Ҳанӯз натиҷаи имтиҳон сабт нашудааст.</td></tr>'}
                 </tbody>
               </table>
             </div>
@@ -2169,7 +1981,7 @@
             ${canAdd ? `<button onclick="openAddBookModal()" class="px-4 py-2.5 rounded-xl bg-blue-900 text-white text-xs font-bold">+ Иловаи китоб</button>` : ''}
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            ${filtered.map(b => `
+            ${filtered.length ? filtered.map(b => `
               <div class="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                 <div>
                   <div class="flex justify-between text-xs font-bold mb-2">
@@ -2185,7 +1997,7 @@
                   <button onclick="downloadBook('${b.id}')" class="px-3.5 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">${t('download')}</button>
                 </div>
               </div>
-            `).join('')}
+            `).join('') : '<div class="col-span-full rounded-3xl p-8 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center text-xs text-slate-500">Китобхона ҳоло холӣ аст. Омӯзгор ё Директор метавонад китоб илова кунад.</div>'}
           </div>
         </div>
       `;
@@ -2339,7 +2151,7 @@
               </form>
             ` : ''}
             <div class="space-y-2.5">
-              ${state.schedule.map(s => `
+              ${state.schedule.length ? state.schedule.map(s => `
                 <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between text-xs">
                   <div>
                     <span class="font-extrabold text-sky-600">${esc(s.time)}</span>
@@ -2348,7 +2160,7 @@
                   </div>
                   ${canEdit ? `<button onclick="deleteSchedule('${s.id}')" class="p-2 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
                 </div>
-              `).join('')}
+              `).join('') : '<p class="text-xs text-slate-500">Ҳанӯз дарсе ба ҷадвал илова нашудааст.</p>'}
             </div>
           </div>
 
@@ -2365,12 +2177,12 @@
               </form>
             ` : ''}
             <div class="space-y-2.5">
-              ${state.calendar.map(c => `
+              ${state.calendar.length ? state.calendar.map(c => `
                 <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50">
                   <span class="text-[11px] font-extrabold text-sky-600">${esc(c.date)} • ${esc(c.type)}</span>
                   <p class="font-bold text-sm mt-0.5">${esc(c.title)}</p>
                 </div>
-              `).join('')}
+              `).join('') : '<p class="text-xs text-slate-500">Ҳанӯз рӯйдоде дар тақвим сабт нашудааст.</p>'}
             </div>
           </div>
         </div>
@@ -2492,7 +2304,7 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                  ${filteredTeachers.map(tc => `
+                  ${filteredTeachers.length ? filteredTeachers.map(tc => `
                     <tr>
                       <td class="py-3">
                         <p class="font-bold">${esc(tc.name)}</p>
@@ -2520,7 +2332,7 @@
                         <button onclick="handleAdminDeleteUser('${tc.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 align-middle"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                       </td>
                     </tr>
-                  `).join('')}
+                  `).join('') : '<tr><td colspan="5" class="py-6 text-center text-slate-400">Ҳанӯз ягон омӯзгор сабт нашудааст.</td></tr>'}
                 </tbody>
               </table>
             </div>
@@ -2554,7 +2366,7 @@
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                    ${filteredStudents.map(st => `
+                    ${filteredStudents.length ? filteredStudents.map(st => `
                       <tr>
                         <td class="py-3">
                           <p class="font-bold">${esc(st.name)}</p>
@@ -2581,7 +2393,7 @@
                           <button onclick="handleAdminDeleteUser('${st.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 align-middle"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                         </td>
                       </tr>
-                    `).join('')}
+                    `).join('') : '<tr><td colspan="6" class="py-6 text-center text-slate-400">Ҳанӯз ягон хонанда сабт нашудааст.</td></tr>'}
                   </tbody>
                 </table>
               </div>
@@ -2776,7 +2588,7 @@
             <b>1. Чӣ тавр вазифаи хонагиро супорем?</b><br/>Ба бахши «Вазифаҳои хонагӣ» ворид шуда, тугмаи «Супоридани кор»-ро пахш кунед.
           </div>
           <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-xs sm:text-sm">
-            <b>2. Чӣ тавр нақши Омӯзгор ё Маъмуриятро санҷем?</b><br/>Дар қисмати болоии панели чап тугмаҳои Хонанда / Омӯзгор / Маъмурият мавҷуданд.
+            <b>2. Чӣ тавр корбари нав ба платформа ворид мешавад?</b><br/>Корбар дар саҳифаи бақайдгирӣ дархост (заявка) мефиристад ва пас аз тасдиқи Директор бо Email ва рамзи худ ворид мешавад.
           </div>
         </div>
       `;
@@ -2898,13 +2710,6 @@
           <div>
             <span class="font-extrabold text-lg text-blue-950 dark:text-white block leading-none">${t('brand')}</span>
             <span class="text-[10px] font-semibold text-sky-600">${t('subtitle')}</span>
-          </div>
-        </div>
-        <div class="px-4 pt-3">
-          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-[10px] font-bold">
-            ${['student', 'teacher', 'admin'].map(r => `
-              <button onclick="switchRoleQuick('${r}')" class="py-1.5 rounded-lg ${u.role === r ? 'bg-blue-900 text-white' : 'text-slate-500'}">${t('role_' + r)}</button>
-            `).join('')}
           </div>
         </div>
         <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-1">
