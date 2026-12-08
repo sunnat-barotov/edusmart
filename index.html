@@ -20,6 +20,9 @@
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Firebase Realtime Database SDK (Shared Cloud Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, sans-serif; }
     .fade-in { animation: fadeIn 0.22s ease-out; }
@@ -42,6 +45,23 @@
   <div id="modal-root"></div>
 
   <script>
+    // =========================================================================
+    // 0. ПОЙГОҲИ ДОДАҲОИ УМУМӢ (FIREBASE REALTIME DATABASE)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      databaseURL: "https://edusmart-eb80e-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "edusmart-eb80e"
+    };
+
+    const CLOUD_KEYS = [
+      'users', 'subjects', 'schedule', 'calendar', 'lessons',
+      'assignments', 'exams', 'examHistory', 'library',
+      'announcements', 'messages', 'attendance'
+    ];
+    let cloudDb = null;
+    const lastCloudJson = {};
+    let pendingCloudRender = false;
+
     // =========================================================================
     // 1. BILINGUAL DICTIONARY (TAJIK & RUSSIAN)
     // =========================================================================
@@ -244,6 +264,122 @@
       } catch (e) {
         // Ignore quota exceeded
       }
+
+      // Sync only changed collections to shared Firebase Cloud Database
+      if (cloudDb) {
+        CLOUD_KEYS.forEach(key => {
+          try {
+            const curJson = JSON.stringify(state[key] || []);
+            if (curJson !== lastCloudJson[key]) {
+              lastCloudJson[key] = curJson;
+              // JSON round-trip strips undefined values (required by Firebase RTDB)
+              cloudDb.ref('edusmart_db/' + key).set(JSON.parse(curJson)).catch(() => {});
+            }
+          } catch (err) {
+            // Ignore serialization errors
+          }
+        });
+      }
+    }
+
+    function safeCloudRender() {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+        pendingCloudRender = true;
+        return;
+      }
+      pendingCloudRender = false;
+      render();
+    }
+
+    document.addEventListener('focusout', () => {
+      if (pendingCloudRender) {
+        setTimeout(() => {
+          if (pendingCloudRender) safeCloudRender();
+        }, 120);
+      }
+    });
+
+    function initCloudDatabase() {
+      if (!FIREBASE_CONFIG.databaseURL || typeof firebase === 'undefined') {
+        state.cloudStatus = 'local';
+        return;
+      }
+      try {
+        state.cloudStatus = 'connecting';
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        cloudDb = firebase.database();
+
+        cloudDb.ref('edusmart_db').on('value', (snap) => {
+          const data = snap.val();
+          state.cloudStatus = 'online';
+
+          if (!data || !data.users) {
+            // First-time cloud initialization: upload Director account
+            const cleanUsers = JSON.parse(JSON.stringify(state.users));
+            lastCloudJson.users = JSON.stringify(cleanUsers);
+            cloudDb.ref('edusmart_db/users').set(cleanUsers).catch(() => {});
+            safeCloudRender();
+            return;
+          }
+
+          let changed = false;
+          CLOUD_KEYS.forEach(key => {
+            const rawVal = data[key];
+            const arr = Array.isArray(rawVal) ? rawVal : (rawVal ? Object.values(rawVal) : []);
+            const jsonStr = JSON.stringify(arr);
+            if (jsonStr !== lastCloudJson[key]) {
+              lastCloudJson[key] = jsonStr;
+              state[key] = arr;
+              changed = true;
+            }
+          });
+
+          // Refresh active user status/role/homeroomClass in real time
+          if (state.currentUser) {
+            const freshUser = state.users.find(u => u.email === state.currentUser.email);
+            if (!freshUser || freshUser.status === 'rejected') {
+              state.currentUser = null;
+              showToast(t('account_rejected_err'), 'error');
+              changed = true;
+            } else {
+              state.currentUser = freshUser;
+            }
+          }
+
+          if (changed) {
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                users: state.users,
+                subjects: state.subjects,
+                schedule: state.schedule,
+                calendar: state.calendar,
+                lessons: state.lessons,
+                assignments: state.assignments,
+                exams: state.exams,
+                examHistory: state.examHistory,
+                library: state.library,
+                announcements: state.announcements,
+                messages: state.messages,
+                attendance: state.attendance,
+                currentUserEmail: state.currentUser ? state.currentUser.email : null,
+                lang: state.lang,
+                darkMode: state.darkMode
+              }));
+            } catch (e) {}
+            safeCloudRender();
+          } else {
+            safeCloudRender();
+          }
+        }, () => {
+          state.cloudStatus = 'error';
+          safeCloudRender();
+        });
+      } catch (err) {
+        state.cloudStatus = 'error';
+      }
     }
 
     // =========================================================================
@@ -273,6 +409,7 @@
     const state = {
       lang: (savedLocal && savedLocal.lang) || 'tj',
       darkMode: Boolean(savedLocal && savedLocal.darkMode),
+      cloudStatus: FIREBASE_CONFIG.databaseURL ? 'connecting' : 'local',
       activeTab: 'dashboard',
       mobileMenuOpen: false,
       authMode: 'login',
@@ -1349,7 +1486,6 @@
           throw new Error('No key configured');
         }
       } catch (err) {
-        // Intelligent built-in pedagogical assistant when API key is not entered
         const low = prompt.toLowerCase();
         let reply = '';
         if (low.includes('x²') || low.includes('муодила') || low.includes('уравн')) {
@@ -1373,6 +1509,36 @@
     // =========================================================================
     // 8. VIEW RENDERERS
     // =========================================================================
+    function renderCloudBadge() {
+      const cls = state.cloudStatus === 'online'
+        ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30'
+        : state.cloudStatus === 'connecting'
+        ? 'bg-sky-500/10 text-sky-600 border-sky-500/30'
+        : state.cloudStatus === 'error'
+        ? 'bg-rose-500/10 text-rose-600 border-rose-500/30'
+        : 'bg-amber-500/10 text-amber-600 border-amber-500/30';
+      const dot = state.cloudStatus === 'online'
+        ? 'bg-emerald-500'
+        : state.cloudStatus === 'connecting'
+        ? 'bg-sky-500 animate-pulse'
+        : state.cloudStatus === 'error'
+        ? 'bg-rose-500'
+        : 'bg-amber-500';
+      const label = state.cloudStatus === 'online'
+        ? 'База: Онлайн'
+        : state.cloudStatus === 'connecting'
+        ? 'Пайвастшавӣ...'
+        : state.cloudStatus === 'error'
+        ? 'Хатои база'
+        : 'Реҷаи локалӣ';
+      return `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border ${cls}" title="Ҳолати пайваст ба пойгоҳи додаҳои умумӣ">
+          <span class="w-2 h-2 rounded-full ${dot}"></span>
+          ${label}
+        </span>
+      `;
+    }
+
     function renderAuthScreen() {
       return `
         <div class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-blue-50 to-sky-100 dark:from-slate-950 dark:via-slate-900 dark:to-blue-950">
@@ -1395,7 +1561,10 @@
               </div>
             </div>
 
-            <h2 class="text-lg font-extrabold mb-1">${state.authMode === 'login' ? t('login_title') : t('register_title')}</h2>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h2 class="text-lg font-extrabold">${state.authMode === 'login' ? t('login_title') : t('register_title')}</h2>
+              ${renderCloudBadge()}
+            </div>
             <p class="text-xs text-slate-500 mb-5">${t('demo_hint')}</p>
 
             ${state.authError ? `<div class="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 text-xs font-bold">${esc(state.authError)}</div>` : ''}
@@ -2017,7 +2186,7 @@
             <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
               <h3 class="font-extrabold text-base mb-4">Журнали давомоти имрӯз (${today})</h3>
               <div class="space-y-3">
-                ${students.map(st => {
+                ${students.length ? students.map(st => {
                   const rec = state.attendance.find(a => a.date === today && a.studentEmail === st.email);
                   const cur = rec ? rec.status : '';
                   return `
@@ -2033,7 +2202,7 @@
                       </div>
                     </div>
                   `;
-                }).join('')}
+                }).join('') : '<p class="text-xs text-slate-500">Ҳанӯз хонандаи тасдиқшуда вуҷуд надорад.</p>'}
               </div>
             </div>
           ` : ''}
@@ -2551,7 +2720,7 @@
               <span class="text-[10px] font-extrabold uppercase text-sky-600">Сертификати расмии EduSmart</span>
               <h4 class="font-extrabold text-sm">Хатми бомуваффақияти курси «Алгебра ва Асосҳои анализ»</h4>
               <p class="text-xs text-slate-500">Дода шуд ба: <b>${esc(u.name)}</b></p>
-              <button onclick="downloadFile('EduSmart_Certificate.txt', 'СЕРТИФИКАТИ РАСМИИ EDUSMART\\nДода шуд ба: ${esc(u.name)}\\nКурс: Алгебра ва Асосҳои анализ\\nСана: 08.12.2026')" class="mt-2 px-4 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">${t('download')}</button>
+              <button onclick="downloadFile('EduSmart_Certificate.txt', 'СЕРТИФИКАТИ РАСМИИ EDUSMART\\nДода шуд ба: ${esc(u.name)}\\nКурс: Алгебра ва Асосҳои анализ\\nСана: 09.12.2026')" class="mt-2 px-4 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">${t('download')}</button>
             </div>
           </div>
         </div>
@@ -2779,6 +2948,7 @@
                 <h2 class="font-extrabold text-sm sm:text-base truncate text-blue-950 dark:text-white">${esc(activeLabel)}</h2>
               </div>
               <div class="flex items-center gap-2">
+                <div class="hidden md:block">${renderCloudBadge()}</div>
                 <button onclick="toggleLang()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">${state.lang === 'tj' ? 'ТОҶ' : 'РУС'}</button>
                 <button onclick="toggleDarkMode()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
                   <i data-lucide="${state.darkMode ? 'sun' : 'moon'}" class="w-4 h-4"></i>
@@ -2802,7 +2972,10 @@
     }
 
     // Boot Application
-    ensureSeedPasswordHashes().then(() => render());
+    ensureSeedPasswordHashes().then(() => {
+      render();
+      initCloudDatabase();
+    });
   </script>
 </body>
 </html>
