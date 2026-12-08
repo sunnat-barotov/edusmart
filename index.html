@@ -1,0 +1,3003 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduSmart — Платформаи ягонаи таълимӣ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-sky-500 selection:text-white">
+  <!-- Main Application Mount -->
+  <div id="app" class="min-h-screen"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-root" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal Container -->
+  <div id="modal-root"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL DICTIONARY (TAJIK & RUSSIAN)
+    // =========================================================================
+    const DICT = {
+      tj: {
+        brand: 'EduSmart',
+        subtitle: 'Платформаи ягонаи таълимӣ',
+        welcome: 'Хуш омадед',
+        role_student: 'Хонанда',
+        role_teacher: 'Омӯзгор',
+        role_admin: 'Маъмурият',
+        nav_dashboard: 'Саҳифаи асосӣ',
+        nav_courses: 'Фанҳо ва дарсҳо',
+        nav_assignments: 'Вазифаҳои хонагӣ',
+        nav_exams: 'Тест ва имтиҳон',
+        nav_library: 'Китобхонаи рақамӣ',
+        nav_attendance: 'Давомот ва журнал',
+        nav_ai: 'Ёрдамчии AI',
+        nav_messages: 'Паёмҳо ва чат',
+        nav_calendar: 'Ҷадвал ва тақвим',
+        nav_users: 'Идоракунии корбарон',
+        nav_myclass: 'Синфи ман (Роҳбарӣ)',
+        nav_reports: 'Ҳисобот ва омор',
+        nav_profile: 'Профил ва сертификат',
+        nav_settings: 'Танзимот',
+        nav_help: 'Маркази кӯмак',
+        nav_about: 'Дар бораи мо',
+        today_schedule: 'Ҷадвали дарсҳои имрӯз',
+        upcoming_tasks: 'Вазифаҳои наздикшаванда',
+        academic_progress: 'Пешрафти таълимӣ',
+        exam_results: 'Натиҷаҳои имтиҳонҳо',
+        school_announcements: 'Эълонҳои мактаб',
+        gpa: 'Баҳои миёна',
+        attendance: 'Давомот',
+        certificates: 'Сертификатҳо',
+        students_count: 'Хонандагон',
+        teachers_count: 'Омӯзгорон',
+        active_exams: 'Имтиҳонҳои фаъол',
+        pending: 'Дар интизорӣ',
+        submitted: 'Супорида шуд',
+        graded: 'Баҳогузорӣ шуд',
+        logout: 'Баромадан',
+        login_title: 'Воридшавӣ ба EduSmart',
+        register_title: 'Бақайдгирии корбари нав',
+        email: 'Почтаи электронӣ',
+        password: 'Рамз',
+        full_name: 'Ному насаби пурра',
+        select_role: 'Нақшро интихоб кунед',
+        login_btn: 'Ворид шудан',
+        register_btn: 'Сабти ном',
+        demo_hint: 'Рамзи пешфарзи ҳисобҳои омода: 123456',
+        pending_requests: 'Дархостҳои воридшавӣ (Заявкаҳо)',
+        approve: 'Тасдиқ кардан',
+        reject: 'Рад кардан',
+        status_approved: 'Фаъол (Тасдиқшуда)',
+        status_pending: 'Дар интизории Директор',
+        status_rejected: 'Радшуда / Масдуд',
+        request_sent_msg: 'Дархости шумо (заявка) ба Директор фиристода шуд! Пас аз тасдиқи Директор шумо метавонед ворид шавед.',
+        account_pending_err: 'Ҳисоби шумо ҳанӯз аз ҷониби Директор тасдиқ нашудааст. Лутфан тасдиқро интизор шавед.',
+        account_rejected_err: 'Дастрасии шумо аз ҷониби Директор рад ё масдуд карда шудааст.',
+        save: 'Захира кардан',
+        cancel: 'Бекор кардан',
+        download: 'Зеркашӣ',
+        preview: 'Пешнамоиш',
+        start_exam: 'Оғози имтиҳон',
+        finish_exam: 'Анҷоми имтиҳон',
+        time_left: 'Вақти боқимонда',
+        ai_placeholder: 'Саволи худро нависед ё масъалаи математикиро ворид кунед...'
+      },
+      ru: {
+        brand: 'EduSmart',
+        subtitle: 'Единая образовательная платформа',
+        welcome: 'Добро пожаловать',
+        role_student: 'Ученик',
+        role_teacher: 'Учитель',
+        role_admin: 'Администрация',
+        nav_dashboard: 'Главная панель',
+        nav_courses: 'Предметы и уроки',
+        nav_assignments: 'Домашние задания',
+        nav_exams: 'Тесты и экзамены',
+        nav_library: 'Цифровая библиотека',
+        nav_attendance: 'Посещаемость и журнал',
+        nav_ai: 'AI Помощник',
+        nav_messages: 'Сообщения и чат',
+        nav_calendar: 'Расписание и календарь',
+        nav_users: 'Пользователи и классы',
+        nav_myclass: 'Мой класс (Класс. рук.)',
+        nav_reports: 'Отчёты и статистика',
+        nav_profile: 'Профиль и сертификаты',
+        nav_settings: 'Настройки',
+        nav_help: 'Центр помощи',
+        nav_about: 'О платформе',
+        today_schedule: 'Расписание уроков на сегодня',
+        upcoming_tasks: 'Ближайшие задания',
+        academic_progress: 'Успеваемость',
+        exam_results: 'Результаты экзаменов',
+        school_announcements: 'Школьные объявления',
+        gpa: 'Средний балл',
+        attendance: 'Посещаемость',
+        certificates: 'Сертификаты',
+        students_count: 'Ученики',
+        teachers_count: 'Учителя',
+        active_exams: 'Активные экзамены',
+        pending: 'Ожидает',
+        submitted: 'Сдано',
+        graded: 'Оценено',
+        logout: 'Выйти',
+        login_title: 'Вход в EduSmart',
+        register_title: 'Регистрация пользователя',
+        email: 'Электронная почта',
+        password: 'Пароль',
+        full_name: 'Полное имя и фамилия',
+        select_role: 'Выберите роль',
+        login_btn: 'Войти',
+        register_btn: 'Зарегистрироваться',
+        demo_hint: 'Пароль по умолчанию для готовых аккаунтов: 123456',
+        pending_requests: 'Заявки на регистрацию',
+        approve: 'Одобрить',
+        reject: 'Отклонить',
+        status_approved: 'Активен (Одобрен)',
+        status_pending: 'Ожидает Директора',
+        status_rejected: 'Отклонён / Блок',
+        request_sent_msg: 'Ваша заявка отправлена Директору! После одобрения вы сможете войти в систему.',
+        account_pending_err: 'Ваш аккаунт ещё не одобрен Директором. Пожалуйста, дождитесь подтверждения.',
+        account_rejected_err: 'Ваш доступ отклонён или заблокирован Директором.',
+        save: 'Сохранить',
+        cancel: 'Отмена',
+        download: 'Скачать',
+        preview: 'Просмотр',
+        start_exam: 'Начать тест',
+        finish_exam: 'Завершить тест',
+        time_left: 'Осталось времени',
+        ai_placeholder: 'Задайте вопрос или введите математическую задачу...'
+      }
+    };
+
+    // =========================================================================
+    // 2. UTILITIES (ESCAPING, PASSWORD HASHING WITH FALLBACK, STORAGE)
+    // =========================================================================
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // SHA-256 hashing with deterministic fallback for restricted iframe contexts
+    async function hashPassword(password) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const enc = new TextEncoder().encode(String(password));
+          const buf = await window.crypto.subtle.digest('SHA-256', enc);
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {
+        // Fallback below
+      }
+      let h = 2166136261;
+      const str = String(password);
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fb_' + (h >>> 0).toString(16);
+    }
+
+    const STORAGE_KEY = 'edusmart_platform_v3';
+
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveLocalData() {
+      try {
+        const payload = {
+          users: state.users,
+          subjects: state.subjects,
+          schedule: state.schedule,
+          calendar: state.calendar,
+          lessons: state.lessons,
+          assignments: state.assignments,
+          exams: state.exams,
+          examHistory: state.examHistory,
+          library: state.library,
+          announcements: state.announcements,
+          messages: state.messages,
+          attendance: state.attendance,
+          currentUserEmail: state.currentUser ? state.currentUser.email : null,
+          lang: state.lang,
+          darkMode: state.darkMode
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        // Ignore quota exceeded
+      }
+    }
+
+    // =========================================================================
+    // 3. REALISTIC INITIAL SEED DATA
+    // =========================================================================
+    const SEED_USERS = [
+      {
+        id: 'u1', name: 'Амирҷон Раҳимов', email: 'amir@edusmart.tj', role: 'student', classGrade: '10 "А"', avatar: 'АР', passwordPlain: '123456', status: 'approved',
+        birthDate: '2010-04-15', phone: '+992 90 111 22 33', parentName: 'Раҳимов Карим', parentPhone: '+992 93 555 44 11', address: 'ш. Душанбе, н. Сино, кӯч. Борбад 14', homeroomNote: 'Хонандаи аълохон, иштирокчии олимпиадаи математика.', updatedBy: 'Устод Фирдавс Шарипов'
+      },
+      {
+        id: 'u2', name: 'Малика Каримова', email: 'malika@edusmart.tj', role: 'student', classGrade: '10 "А"', avatar: 'МК', passwordPlain: '123456', status: 'approved',
+        birthDate: '2010-08-22', phone: '+992 91 222 33 44', parentName: 'Каримова Зуҳро', parentPhone: '+992 93 777 88 22', address: 'ш. Душанбе, н. И. Сомонӣ, хиёб. Рӯдакӣ 45', homeroomNote: 'Фаъол дар корҳои ҷамъиятии синф ва забонҳои хориҷӣ.', updatedBy: 'Устод Фирдавс Шарипов'
+      },
+      {
+        id: 'u3', name: 'Сомон Ҳалимов', email: 'somon@edusmart.tj', role: 'student', classGrade: '10 "Б"', avatar: 'СҲ', passwordPlain: '123456', status: 'approved',
+        birthDate: '2010-02-10', phone: '+992 98 333 44 55', parentName: 'Ҳалимов Саид', parentPhone: '+992 90 444 55 66', address: 'ш. Душанбе, н. Фирдавсӣ, маҳ. 61', homeroomNote: 'Ба фанни физика ва варзиш шавқи зиёд дорад.', updatedBy: 'Муаллима Нигора Саидова'
+      },
+      { id: 'u4', name: 'Устод Фирдавс Шарипов', email: 'firdavs@edusmart.tj', role: 'teacher', subject: 'Алгебра', homeroomClass: '10 "А"', phone: '+992 93 100 20 30', avatar: 'ФШ', passwordPlain: '123456', status: 'approved' },
+      { id: 'u5', name: 'Муаллима Нигора Саидова', email: 'nigora@edusmart.tj', role: 'teacher', subject: 'Физика', homeroomClass: '10 "Б"', phone: '+992 93 200 30 40', avatar: 'НС', passwordPlain: '123456', status: 'approved' },
+      { id: 'u6', name: 'Рустам Валиев (Директор)', email: 'admin@edusmart.tj', role: 'admin', position: 'Директори мактаб', avatar: 'РВ', passwordPlain: '123456', status: 'approved' },
+      { id: 'u7', name: 'Фарзона Азизова', email: 'farzona@edusmart.tj', role: 'student', classGrade: '10 "А"', avatar: 'ФА', passwordPlain: '123456', status: 'pending', requestedAt: '08.12.2026, 14:20' },
+      { id: 'u8', name: 'Устод Далер Каримов', email: 'daler@edusmart.tj', role: 'teacher', subject: 'Химия', homeroomClass: '', avatar: 'ДК', passwordPlain: '123456', status: 'pending', requestedAt: '08.12.2026, 15:05' }
+    ];
+
+    const SEED_SUBJECTS = [
+      { id: 'sub1', name: 'Алгебра', teacher: 'Устод Фирдавс Шарипов', classGrade: '10 "А"' },
+      { id: 'sub2', name: 'Физика', teacher: 'Муаллима Нигора Саидова', classGrade: '10 "А"' },
+      { id: 'sub3', name: 'Информатика', teacher: 'Устод Сомон Мирзоев', classGrade: '10 "А"' },
+      { id: 'sub4', name: 'Химия', teacher: 'Муаллима Зарина Назарова', classGrade: '10 "А"' },
+      { id: 'sub5', name: 'Забони англисӣ', teacher: 'Муаллима Дилноза Р.', classGrade: '10 "А"' }
+    ];
+
+    const SEED_SCHEDULE = [
+      { id: 'sch1', time: '08:00 - 08:45', subject: 'Алгебра', room: 'Утоқи 304', teacher: 'Устод Фирдавс Ш.', status: 'Гузашт' },
+      { id: 'sch2', time: '08:55 - 09:40', subject: 'Физика', room: 'Лабораторияи 201', teacher: 'Муаллима Нигора С.', status: 'Гузашт' },
+      { id: 'sch3', time: '09:55 - 10:40', subject: 'Информатика', room: 'Синфхонаи IT-1', teacher: 'Устод Сомон М.', status: 'Ҳозир' },
+      { id: 'sch4', time: '10:50 - 11:35', subject: 'Забони англисӣ', room: 'Утоқи 108', teacher: 'Муаллима Дилноза Р.', status: 'Дар пеш' }
+    ];
+
+    const SEED_CALENDAR = [
+      { id: 'cal1', date: '2026-12-08', title: 'Санҷиши фосилавии Алгебра (10 "А")', type: 'Имтиҳон' },
+      { id: 'cal2', date: '2026-12-10', title: 'Супоридани кори лаборатории Физика', type: 'Вазифа' },
+      { id: 'cal3', date: '2026-12-13', title: 'Олимпиадаи мактабӣ аз фанҳои дақиқ', type: 'Олимпиада' },
+      { id: 'cal4', date: '2026-12-25', title: 'Ҷамъбасти чоряки дуюм', type: 'Муҳим' }
+    ];
+
+    const SEED_LESSONS = [
+      {
+        id: 'l1',
+        subject: 'Алгебра',
+        title: 'Функсияҳои квадратӣ ва графики онҳо',
+        teacher: 'Устод Фирдавс Шарипов',
+        classGrade: '10 "А"',
+        date: '08.12.2026',
+        type: 'PDF + Конспект',
+        description: 'Омӯзиши хосиятҳои парабола, ёфтани қуллаи парабола ва нуқтаҳои буриш бо тирҳои координатӣ. Мисолҳо ва машқҳои амалӣ.',
+        fileName: 'Algebra_Parabola_10A.txt',
+        fileMime: 'text/plain',
+        fileData: ''
+      },
+      {
+        id: 'l2',
+        subject: 'Физика',
+        title: 'Қонунҳои Нютон ва динамикаи ҳаракат',
+        teacher: 'Муаллима Нигора Саидова',
+        classGrade: '10 "А"',
+        date: '08.12.2026',
+        type: 'Презентатсия',
+        description: 'Таҳлили қувваҳои соиш, вазнинӣ ва аксуламали такягоҳ бо формулаи F = m * a.',
+        fileName: 'Fizika_Newton_10A.txt',
+        fileMime: 'text/plain',
+        fileData: ''
+      },
+      {
+        id: 'l3',
+        subject: 'Информатика',
+        title: 'Асосҳои алгоритмсозӣ ва Python',
+        teacher: 'Устод Сомон Мирзоев',
+        classGrade: '10 "А"',
+        date: '07.12.2026',
+        type: 'Маводи интерактивӣ',
+        description: 'Сохтани сиклҳои for/while, шартҳои if/else ва функсияҳо дар забони барномасозии Python.',
+        fileName: 'Python_Basics.txt',
+        fileMime: 'text/plain',
+        fileData: ''
+      }
+    ];
+
+    const SEED_ASSIGNMENTS = [
+      {
+        id: 'a1',
+        subject: 'Алгебра',
+        title: 'Ҳалли мисолҳои №142-150 (Муодилаҳои квадратӣ)',
+        classGrade: '10 "А"',
+        deadline: '10.12.2026',
+        status: 'pending',
+        grade: null,
+        studentName: 'Амирҷон Раҳимов',
+        submissionText: '',
+        fileName: '',
+        fileData: ''
+      },
+      {
+        id: 'a2',
+        subject: 'Физика',
+        title: 'Кори лабораторӣ: Ҳисоб кардани шитоби афтиши озод',
+        classGrade: '10 "А"',
+        deadline: '09.12.2026',
+        status: 'submitted',
+        grade: null,
+        studentName: 'Амирҷон Раҳимов',
+        submissionText: 'Натиҷаи таҷриба: g ≈ 9.81 м/с². Ҷадвали ченкуниҳо омода аст.',
+        fileName: '',
+        fileData: ''
+      },
+      {
+        id: 'a3',
+        subject: 'Забони англисӣ',
+        title: 'Эссе: "Technology in Modern Education"',
+        classGrade: '10 "А"',
+        deadline: '05.12.2026',
+        status: 'graded',
+        grade: 5,
+        studentName: 'Амирҷон Раҳимов',
+        submissionText: 'Digital platforms like EduSmart help students learn faster and collaborate effectively.',
+        fileName: '',
+        fileData: ''
+      }
+    ];
+
+    const SEED_EXAMS = [
+      {
+        id: 'ex1',
+        title: 'Санҷиши фосилавӣ: Алгебра ва Асосҳои анализ',
+        subject: 'Алгебра',
+        classGrade: '10 "А"',
+        durationMinutes: 10,
+        questions: [
+          { id: 'q1', type: 'mcq', question: 'Решаҳои муодилаи x² - 7x + 12 = 0 кадомҳоянд?', options: ['x₁ = 3, x₂ = 4', 'x₁ = -3, x₂ = -4', 'x₁ = 2, x₂ = 6', 'x₁ = 1, x₂ = 12'], correctAnswer: 'x₁ = 3, x₂ = 4' },
+          { id: 'q2', type: 'mcq', question: 'Қимати sin(30°) ба чанд баробар аст?', options: ['1', '0.5', '√3/2', '0'], correctAnswer: '0.5' },
+          { id: 'q3', type: 'mcq', question: 'Формулаи дискриминант кадом аст?', options: ['D = b² - 4ac', 'D = b² + 4ac', 'D = -b / 2a', 'D = a² + b²'], correctAnswer: 'D = b² - 4ac' },
+          { id: 'q4', type: 'open', question: 'Агар f(x) = 3x + 5 бошад, f(4) ба чанд баробар аст? (танҳо рақам)', correctAnswer: '17' }
+        ]
+      },
+      {
+        id: 'ex2',
+        title: 'Олимпиадаи мактабӣ: Физикаи умумӣ',
+        subject: 'Физика',
+        classGrade: '10 "А"',
+        durationMinutes: 12,
+        questions: [
+          { id: 'q21', type: 'mcq', question: 'Воҳиди ченкунии қувва дар СИ кадом аст?', options: ['Ҷоул (Ҷ)', 'Нютон (Н)', 'Ватт (Вт)', 'Паскал (Па)'], correctAnswer: 'Нютон (Н)' },
+          { id: 'q22', type: 'mcq', question: 'Суръати рӯшноӣ дар вакуум тақрибан чанд аст?', options: ['300,000 км/с', '150,000 км/с', '340 м/с', '3,000 км/с'], correctAnswer: '300,000 км/с' },
+          { id: 'q23', type: 'open', question: 'Ҷисми 5 кг бо шитоби 2 м/с² ҳаракат мекунад. Қувва чанд Нютон аст? (рақам)', correctAnswer: '10' }
+        ]
+      }
+    ];
+
+    const SEED_EXAM_HISTORY = [
+      { id: 'eh1', studentEmail: 'amir@edusmart.tj', studentName: 'Амирҷон Раҳимов', examTitle: 'Тести диагностикӣ: Информатика', subject: 'Информатика', date: '01.12.2026', scorePercent: 92, correct: 11, total: 12 },
+      { id: 'eh2', studentEmail: 'amir@edusmart.tj', studentName: 'Амирҷон Раҳимов', examTitle: 'Имтиҳони чорякӣ: Таърихи Тоҷикистон', subject: 'Таърих', date: '24.11.2026', scorePercent: 88, correct: 14, total: 16 }
+    ];
+
+    const SEED_LIBRARY = [
+      { id: 'b1', title: 'Алгебра ва асосҳои анализ (Синфи 10)', subject: 'Алгебра', classGrade: '10', type: 'Китоби дарсӣ (PDF)', author: 'Вазорати маориф ва илм', summary: 'Китоби расмии дарсӣ бо машқҳо ва формулаҳои асосӣ барои синфи 10.', fileName: 'Algebra_10_Textbook.txt', fileMime: 'text/plain', fileData: '' },
+      { id: 'b2', title: 'Физика: Механика ва термодинамика', subject: 'Физика', classGrade: '10', type: 'Китоби дарсӣ (PDF)', author: 'А. Қодиров, С. Раҳимов', summary: 'Дастури мукаммал бо масъалаҳои ҳалшуда ва корҳои лабораторӣ.', fileName: 'Fizika_10_Textbook.txt', fileMime: 'text/plain', fileData: '' },
+      { id: 'b3', title: 'Барномасозии муосир бо Python', subject: 'Информатика', classGrade: '9-11', type: 'Дастури электронӣ', author: 'EduSmart Hub', summary: 'Омӯзиши қадам ба қадам барои олимпиадаҳои барномасозӣ.', fileName: 'Python_Guide.txt', fileMime: 'text/plain', fileData: '' },
+      { id: 'b4', title: 'Таърихи халқи тоҷик (Давраи нав)', subject: 'Таърих', classGrade: '10', type: 'Китоби дарсӣ (PDF)', author: 'Академияи илмҳо', summary: 'Санаҳои муҳим, харитаҳо ва таҳлили рӯйдодҳои таърихӣ.', fileName: 'History_10.txt', fileMime: 'text/plain', fileData: '' }
+    ];
+
+    const SEED_ANNOUNCEMENTS = [
+      { id: 'an1', title: 'Олимпиадаи ҷумҳуриявии фаннӣ оғоз меёбад', author: 'Рустам Валиев (Директор)', date: '08.12.2026', tag: 'Муҳим', content: 'Даври мактабии олимпиада аз фанҳои дақиқ рӯзи шанбе соати 09:00 дар толори асосӣ баргузор мегардад.' },
+      { id: 'an2', title: 'Китобҳои нав дар Китобхонаи рақамӣ', author: 'Маъмурият', date: '06.12.2026', tag: 'Навгонӣ', content: 'Маҷмӯаи нави тестҳои ММТ ва дастурҳои видеоӣ ба Digital Library илова карда шуданд.' }
+    ];
+
+    const SEED_MESSAGES = [
+      { id: 'm1', senderEmail: 'firdavs@edusmart.tj', senderName: 'Устод Фирдавс Шарипов', recipientEmail: 'all', text: 'Салом хонандагони азиз! Лутфан мисолҳои Алгебраро то рӯзи панҷшанбе супоред.', time: '10:15', createdAt: 1733634900000 },
+      { id: 'm2', senderEmail: 'nigora@edusmart.tj', senderName: 'Муаллима Нигора Саидова', recipientEmail: 'amir@edusmart.tj', text: 'Амирҷон, кори лаборатории ту хеле хуб иҷро шудааст!', time: '11:30', createdAt: 1733639400000 }
+    ];
+
+    const SEED_ATTENDANCE = [
+      { id: 'att1', date: '2026-12-08', studentEmail: 'amir@edusmart.tj', studentName: 'Амирҷон Раҳимов', subject: 'Алгебра', status: 'present' },
+      { id: 'att2', date: '2026-12-08', studentEmail: 'malika@edusmart.tj', studentName: 'Малика Каримова', subject: 'Алгебра', status: 'present' },
+      { id: 'att3', date: '2026-12-08', studentEmail: 'somon@edusmart.tj', studentName: 'Сомон Ҳалимов', subject: 'Алгебра', status: 'late' }
+    ];
+
+    // =========================================================================
+    // 4. APPLICATION STATE (CLEANLY INITIALIZED)
+    // =========================================================================
+    const savedLocal = loadLocalData();
+
+    const state = {
+      lang: (savedLocal && savedLocal.lang) || 'tj',
+      darkMode: Boolean(savedLocal && savedLocal.darkMode),
+      activeTab: 'dashboard',
+      mobileMenuOpen: false,
+      authMode: 'login',
+      authError: '',
+      authNotice: '',
+      currentUser: null,
+      users: (savedLocal && savedLocal.users) || SEED_USERS.slice(),
+      subjects: (savedLocal && savedLocal.subjects) || SEED_SUBJECTS.slice(),
+      schedule: (savedLocal && savedLocal.schedule) || SEED_SCHEDULE.slice(),
+      calendar: (savedLocal && savedLocal.calendar) || SEED_CALENDAR.slice(),
+      lessons: (savedLocal && savedLocal.lessons) || SEED_LESSONS.slice(),
+      assignments: (savedLocal && savedLocal.assignments) || SEED_ASSIGNMENTS.slice(),
+      exams: (savedLocal && savedLocal.exams) || SEED_EXAMS.slice(),
+      examHistory: (savedLocal && savedLocal.examHistory) || SEED_EXAM_HISTORY.slice(),
+      library: (savedLocal && savedLocal.library) || SEED_LIBRARY.slice(),
+      announcements: (savedLocal && savedLocal.announcements) || SEED_ANNOUNCEMENTS.slice(),
+      messages: (savedLocal && savedLocal.messages) || SEED_MESSAGES.slice(),
+      attendance: (savedLocal && savedLocal.attendance) || SEED_ATTENDANCE.slice(),
+
+      // UI filters & sub-states
+      adminUserTab: 'requests',
+      adminClassFilter: 'Ҳама',
+      adminSearchQuery: '',
+      lessonSubjectFilter: 'Ҳама',
+      libraryQuery: '',
+      librarySubjectFilter: 'Ҳама',
+      chatRecipient: 'all',
+      activeExam: null,
+      examAnswers: {},
+      examSecondsLeft: 0,
+      examResult: null,
+      aiLoading: false,
+      aiMessages: [
+        {
+          role: 'ai',
+          text: 'Салом! Ман EduSmart AI Learning Assistant ҳастам. Мавзӯи дилхоҳ ё масъалаи математикиро нависед — қадам ба қадам мефаҳмонам.'
+        }
+      ],
+      aiApiKey: ''
+    };
+
+    // Restore logged-in user (default to Director / first approved user on initial open)
+    if (savedLocal && savedLocal.currentUserEmail) {
+      const found = state.users.find(u => u.email === savedLocal.currentUserEmail && (u.status === 'approved' || !u.status));
+      state.currentUser = found || state.users.find(u => u.status === 'approved' || !u.status) || state.users[0];
+    } else {
+      state.currentUser = state.users.find(u => u.role === 'admin') || state.users[0];
+    }
+
+    let timerInterval = null;
+    let progressChartInstance = null;
+    let subjectChartInstance = null;
+
+    function t(key) {
+      return (DICT[state.lang] && DICT[state.lang][key]) || key;
+    }
+
+    // =========================================================================
+    // 5. TOASTS, MODALS & FILE HELPERS
+    // =========================================================================
+    function showToast(msg, type = 'success') {
+      const root = document.getElementById('toast-root');
+      if (!root) return;
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : 'bg-blue-950 dark:bg-sky-600';
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl text-white text-xs sm:text-sm font-semibold shadow-xl border border-white/15 fade-in ${bg}`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${esc(msg)}</span>`;
+      root.appendChild(el);
+      if (window.lucide) window.lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function openModal(title, bodyHtml) {
+      const root = document.getElementById('modal-root');
+      if (!root) return;
+      root.innerHTML = `
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm fade-in" onclick="if(event.target===this) closeModal()">
+          <div class="w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-200 dark:border-slate-800">
+              <h3 class="text-lg font-extrabold">${esc(title)}</h3>
+              <button onclick="closeModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="x" class="w-5 h-5"></i>
+              </button>
+            </div>
+            <div>${bodyHtml}</div>
+          </div>
+        </div>
+      `;
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      if (root) root.innerHTML = '';
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        if (file.size > 3 * 1024 * 1024) {
+          return reject(new Error('Ҳаҷми файл набояд аз 3MB зиёд бошад'));
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve({ name: file.name, mime: file.type || 'application/octet-stream', data: reader.result });
+        reader.onerror = () => reject(new Error('Хатогӣ ҳангоми хондани файл'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function downloadFile(fileName, contentOrDataUrl, mime = 'text/plain;charset=utf-8') {
+      try {
+        const a = document.createElement('a');
+        if (contentOrDataUrl && String(contentOrDataUrl).startsWith('data:')) {
+          a.href = contentOrDataUrl;
+        } else {
+          const blob = new Blob([contentOrDataUrl || 'EduSmart Document'], { type: mime });
+          a.href = URL.createObjectURL(blob);
+        }
+        a.download = fileName || 'edusmart_file.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(state.lang === 'tj' ? `Файл зеркашӣ шуд: ${fileName}` : `Файл скачан: ${fileName}`);
+      } catch (e) {
+        showToast('Хатогии зеркашӣ', 'error');
+      }
+    }
+
+    function exportClassReportCSV() {
+      const students = state.users.filter(u => u.role === 'student');
+      const rows = [['Ному насаб', 'Email', 'Синф', 'Вазифаҳои баҳогузоришуда', 'Холи миёнаи тест (%)', 'Давомот (%)']];
+      students.forEach(st => {
+        const stExams = state.examHistory.filter(h => h.studentEmail === st.email || h.studentName === st.name);
+        const avgExam = stExams.length ? Math.round(stExams.reduce((s, x) => s + Number(x.scorePercent || 0), 0) / stExams.length) : 0;
+        const stAtt = state.attendance.filter(a => a.studentEmail === st.email);
+        const attRate = stAtt.length ? Math.round((stAtt.filter(a => a.status === 'present').length / stAtt.length) * 100) : 100;
+        const gradedCount = state.assignments.filter(a => a.status === 'graded').length;
+        rows.push([st.name, st.email, st.classGrade || '10 "А"', gradedCount, avgExam + '%', attRate + '%']);
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile('EduSmart_Class_Report.csv', csv, 'text/csv;charset=utf-8;');
+    }
+
+    // =========================================================================
+    // 6. AUTHENTICATION & ROLE ACTIONS
+    // =========================================================================
+    async function ensureSeedPasswordHashes() {
+      let changed = false;
+      for (const u of state.users) {
+        if (!u.passwordHash) {
+          u.passwordHash = await hashPassword(u.passwordPlain || '123456');
+          changed = true;
+        }
+        if (!u.status) {
+          u.status = 'approved';
+          changed = true;
+        }
+        if (u.email === 'firdavs@edusmart.tj' && u.homeroomClass === undefined) {
+          u.homeroomClass = '10 "А"';
+          changed = true;
+        }
+        if (u.email === 'nigora@edusmart.tj' && u.homeroomClass === undefined) {
+          u.homeroomClass = '10 "Б"';
+          changed = true;
+        }
+      }
+      if (changed) saveLocalData();
+    }
+
+    window.switchRoleQuick = function (role) {
+      const target = state.users.find(u => u.role === role && u.status === 'approved');
+      if (target) {
+        state.currentUser = target;
+        state.activeTab = 'dashboard';
+        state.mobileMenuOpen = false;
+        saveLocalData();
+        render();
+        showToast(`${t('role_' + role)}: ${target.name}`);
+      }
+    };
+
+    window.logoutUser = function () {
+      state.currentUser = null;
+      state.authError = '';
+      state.authNotice = '';
+      saveLocalData();
+      render();
+    };
+
+    window.toggleAuthMode = function () {
+      state.authMode = state.authMode === 'login' ? 'register' : 'login';
+      state.authError = '';
+      state.authNotice = '';
+      render();
+    };
+
+    window.handleAuthSubmit = async function (e) {
+      e.preventDefault();
+      const form = e.target;
+      const email = form.email.value.trim().toLowerCase();
+      const password = form.password.value;
+      const passHash = await hashPassword(password);
+
+      if (state.authMode === 'login') {
+        const user = state.users.find(u => u.email.toLowerCase() === email);
+        if (!user) {
+          state.authError = 'Корбар бо чунин Email ёфт нашуд.';
+          state.authNotice = '';
+          render();
+          return;
+        }
+        const expectedHash = user.passwordHash || (await hashPassword(user.passwordPlain || '123456'));
+        if (passHash !== expectedHash) {
+          state.authError = 'Рамз нодуруст аст! (Барои ҳисобҳои омода: 123456)';
+          state.authNotice = '';
+          render();
+          return;
+        }
+        if (user.status === 'pending') {
+          state.authError = t('account_pending_err');
+          state.authNotice = '';
+          render();
+          return;
+        }
+        if (user.status === 'rejected') {
+          state.authError = t('account_rejected_err');
+          state.authNotice = '';
+          render();
+          return;
+        }
+        state.currentUser = user;
+        state.authError = '';
+        state.authNotice = '';
+        state.activeTab = 'dashboard';
+        saveLocalData();
+        render();
+        showToast(`${t('welcome')}, ${user.name}!`);
+      } else {
+        const name = form.fullName.value.trim();
+        const role = form.role.value === 'teacher' ? 'teacher' : 'student';
+        const extra = form.extraInfo ? form.extraInfo.value.trim() : '';
+        if (state.users.some(u => u.email.toLowerCase() === email)) {
+          state.authError = 'Ин Email аллакай сабт шудааст.';
+          state.authNotice = '';
+          render();
+          return;
+        }
+        if (password.length < 4) {
+          state.authError = 'Рамз бояд на кам аз 4 аломат бошад.';
+          state.authNotice = '';
+          render();
+          return;
+        }
+        const newUser = {
+          id: 'u_' + Date.now(),
+          name,
+          email,
+          role,
+          classGrade: role === 'student' ? (extra || '10 "А"') : undefined,
+          subject: role === 'teacher' ? (extra || 'Умумӣ') : undefined,
+          avatar: name.slice(0, 2).toUpperCase(),
+          passwordHash: passHash,
+          status: 'pending',
+          requestedAt: new Date().toLocaleString('ru-RU')
+        };
+        state.users.unshift(newUser);
+        state.authMode = 'login';
+        state.authError = '';
+        state.authNotice = t('request_sent_msg');
+        saveLocalData();
+        render();
+        showToast(t('request_sent_msg'));
+      }
+    };
+
+    window.toggleDarkMode = function () {
+      state.darkMode = !state.darkMode;
+      saveLocalData();
+      render();
+    };
+
+    window.toggleLang = function () {
+      state.lang = state.lang === 'tj' ? 'ru' : 'tj';
+      saveLocalData();
+      render();
+    };
+
+    window.setTab = function (tab) {
+      if (state.activeExam && tab !== 'exams') {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        state.activeExam = null;
+      }
+      state.activeTab = tab;
+      state.mobileMenuOpen = false;
+      render();
+    };
+
+    // =========================================================================
+    // 7. FEATURE HANDLERS (LESSONS, ASSIGNMENTS, EXAMS, LIBRARY, ATTENDANCE, CHAT, AI)
+    // =========================================================================
+    window.publishAnnouncement = function (e) {
+      e.preventDefault();
+      const title = e.target.title.value.trim();
+      const content = e.target.content.value.trim();
+      if (!title || !content) return;
+      state.announcements.unshift({
+        id: 'an_' + Date.now(),
+        title,
+        content,
+        author: state.currentUser.name,
+        date: new Date().toLocaleDateString('ru-RU'),
+        tag: 'Нав'
+      });
+      saveLocalData();
+      closeModal();
+      render();
+      showToast('Эълон нашр шуд!');
+    };
+
+    window.openAddLessonModal = function () {
+      const subOpts = state.subjects.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
+      openModal('Иловаи дарси нав', `
+        <form onsubmit="handleAddLesson(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold mb-1">Фан</label>
+            <select name="subject" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">${subOpts}</select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Мавзӯи дарс</label>
+            <input name="title" required placeholder="Масалан: Логарифмҳо" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Тавсиф ва конспект</label>
+            <textarea name="description" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Бор кардани файл (PDF, Word, PPT, Тасвир — то 3MB)</label>
+            <input type="file" name="file" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-900 file:text-white file:font-bold" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">${t('cancel')}</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">${t('save')}</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.handleAddLesson = async function (e) {
+      e.preventDefault();
+      try {
+        const f = e.target;
+        const fileObj = f.file.files[0] ? await readFileAsDataUrl(f.file.files[0]) : null;
+        state.lessons.unshift({
+          id: 'l_' + Date.now(),
+          subject: f.subject.value,
+          title: f.title.value.trim(),
+          description: f.description.value.trim(),
+          teacher: state.currentUser.name,
+          classGrade: '10 "А"',
+          date: new Date().toLocaleDateString('ru-RU'),
+          type: fileObj ? fileObj.name.split('.').pop().toUpperCase() : 'Конспект',
+          fileName: fileObj ? fileObj.name : `${f.title.value.trim().slice(0, 20)}.txt`,
+          fileMime: fileObj ? fileObj.mime : 'text/plain',
+          fileData: fileObj ? fileObj.data : ''
+        });
+        saveLocalData();
+        closeModal();
+        render();
+        showToast('Дарси нав бо муваффақият илова шуд!');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+
+    window.previewLesson = function (id) {
+      const l = state.lessons.find(x => x.id === id);
+      if (!l) return;
+      let mediaHtml = '';
+      if (l.fileData && l.fileMime && l.fileMime.startsWith('image/')) {
+        mediaHtml = `<img src="${l.fileData}" alt="${esc(l.title)}" class="w-full max-h-64 object-contain rounded-2xl border border-slate-200 dark:border-slate-700" />`;
+      } else if (l.fileData && l.fileMime === 'application/pdf') {
+        mediaHtml = `<iframe src="${l.fileData}" class="w-full h-72 rounded-2xl border border-slate-200 dark:border-slate-700"></iframe>`;
+      }
+      openModal(l.title, `
+        <div class="space-y-4">
+          <div class="flex flex-wrap gap-2 text-xs font-bold">
+            <span class="px-3 py-1 rounded-xl bg-sky-500/15 text-sky-600">${esc(l.subject)}</span>
+            <span class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800">${esc(l.teacher)} • ${esc(l.date)}</span>
+          </div>
+          <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 whitespace-pre-line">${esc(l.description)}</p>
+          ${mediaHtml}
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <button onclick="downloadLessonFile('${l.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-900 text-white text-xs font-bold">
+              <i data-lucide="download" class="w-4 h-4"></i> ${t('download')} (${esc(l.fileName || 'Файл')})
+            </button>
+          </div>
+        </div>
+      `);
+    };
+
+    window.downloadLessonFile = function (id) {
+      const l = state.lessons.find(x => x.id === id);
+      if (!l) return;
+      const content = l.fileData || `${l.title}\nФан: ${l.subject}\nОмӯзгор: ${l.teacher}\n\n${l.description}`;
+      downloadFile(l.fileName || 'lesson.txt', content, l.fileMime || 'text/plain;charset=utf-8');
+    };
+
+    window.openAddAssignmentModal = function () {
+      const subOpts = state.subjects.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
+      openModal('Сохтани вазифаи хонагӣ', `
+        <form onsubmit="handleAddAssignment(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold mb-1">Фан</label>
+            <select name="subject" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">${subOpts}</select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Шарти вазифа</label>
+            <input name="title" required placeholder="Масалан: Ҳалли мисолҳои 1-10" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Мӯҳлати супоридан</label>
+            <input type="date" name="deadline" required value="2026-12-15" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">${t('cancel')}</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">${t('save')}</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.handleAddAssignment = function (e) {
+      e.preventDefault();
+      const f = e.target;
+      state.assignments.unshift({
+        id: 'a_' + Date.now(),
+        subject: f.subject.value,
+        title: f.title.value.trim(),
+        classGrade: '10 "А"',
+        deadline: f.deadline.value,
+        status: 'pending',
+        grade: null,
+        studentName: 'Синфи 10 "А"',
+        submissionText: '',
+        fileName: '',
+        fileData: ''
+      });
+      saveLocalData();
+      closeModal();
+      render();
+      showToast('Вазифаи хонагӣ эҷод шуд!');
+    };
+
+    window.openSubmitAssignmentModal = function (id) {
+      openModal('Супоридани вазифаи хонагӣ', `
+        <form onsubmit="handleSubmitAssignment(event, '${id}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold mb-1">Матни ҳалли вазифа</label>
+            <textarea name="answer" rows="4" required placeholder="Ҳалли худро инҷо нависед..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Замимаи файл (ихтиёрӣ — то 3MB)</label>
+            <input type="file" name="file" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-900 file:text-white file:font-bold" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">${t('cancel')}</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">Ирсол кардан</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.handleSubmitAssignment = async function (e, id) {
+      e.preventDefault();
+      try {
+        const f = e.target;
+        const fileObj = f.file.files[0] ? await readFileAsDataUrl(f.file.files[0]) : null;
+        state.assignments = state.assignments.map(a => a.id === id ? {
+          ...a,
+          status: 'submitted',
+          studentName: state.currentUser.name,
+          submissionText: f.answer.value.trim(),
+          fileName: fileObj ? fileObj.name : a.fileName,
+          fileData: fileObj ? fileObj.data : a.fileData
+        } : a);
+        saveLocalData();
+        closeModal();
+        render();
+        showToast('Вазифаи хонагӣ бо муваффақият супорида шуд!');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+
+    window.gradeAssignment = function (id, val) {
+      state.assignments = state.assignments.map(a => a.id === id ? { ...a, status: 'graded', grade: Number(val) } : a);
+      saveLocalData();
+      render();
+      showToast(`Баҳои ${val} гузошта шуд!`);
+    };
+
+    // EXAM SYSTEM
+    window.startExam = function (id) {
+      const ex = state.exams.find(x => x.id === id);
+      if (!ex) return;
+      state.activeExam = ex;
+      state.examAnswers = {};
+      state.examResult = null;
+      state.examSecondsLeft = (ex.durationMinutes || 10) * 60;
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        state.examSecondsLeft -= 1;
+        const timerEl = document.getElementById('exam-timer-val');
+        if (timerEl) timerEl.textContent = formatTimer(state.examSecondsLeft);
+        if (state.examSecondsLeft <= 0) {
+          finishExam();
+        }
+      }, 1000);
+      render();
+    };
+
+    function formatTimer(sec) {
+      const safe = Math.max(0, sec);
+      const m = Math.floor(safe / 60);
+      const s = safe % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    window.setExamAnswer = function (qId, val) {
+      state.examAnswers[qId] = val;
+      if (state.activeExam) {
+        const q = state.activeExam.questions.find(x => x.id === qId);
+        if (q && q.type === 'mcq') render();
+      }
+    };
+
+    window.finishExam = function () {
+      if (!state.activeExam) return;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      let correct = 0;
+      const details = state.activeExam.questions.map(q => {
+        const userAns = String(state.examAnswers[q.id] || '').trim();
+        const isCorrect = userAns.toLowerCase() === String(q.correctAnswer).trim().toLowerCase();
+        if (isCorrect) correct++;
+        return { ...q, userAns, isCorrect };
+      });
+      const scorePercent = Math.round((correct / state.activeExam.questions.length) * 100);
+      state.examResult = {
+        examTitle: state.activeExam.title,
+        subject: state.activeExam.subject,
+        correct,
+        total: state.activeExam.questions.length,
+        scorePercent,
+        details
+      };
+      state.examHistory.unshift({
+        id: 'eh_' + Date.now(),
+        studentEmail: state.currentUser.email,
+        studentName: state.currentUser.name,
+        examTitle: state.activeExam.title,
+        subject: state.activeExam.subject,
+        date: new Date().toLocaleDateString('ru-RU'),
+        scorePercent,
+        correct,
+        total: state.activeExam.questions.length
+      });
+      saveLocalData();
+      render();
+      showToast(`Имтиҳон анҷом ёфт! Натиҷа: ${scorePercent}%`);
+    };
+
+    window.closeActiveExam = function () {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      state.activeExam = null;
+      state.examResult = null;
+      render();
+    };
+
+    window.openCreateExamModal = function () {
+      openModal('Сохтани тести нав', `
+        <form onsubmit="handleCreateExam(event)" class="space-y-3">
+          <input name="title" required placeholder="Номи тест (масалан: Тести Геометрия)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          <div class="grid grid-cols-2 gap-3">
+            <input name="subject" required placeholder="Фан" value="Алгебра" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            <input name="duration" type="number" min="1" max="60" value="10" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          </div>
+          <input name="q1" required placeholder="Саволи 1..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          <div class="grid grid-cols-2 gap-2">
+            <input name="correct" required placeholder="Ҷавоби дуруст" class="px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-50/40 dark:bg-slate-800 text-xs" />
+            <input name="wrong1" required placeholder="Варианти нодурусти 1" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+            <input name="wrong2" required placeholder="Варианти нодурусти 2" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+            <input name="wrong3" required placeholder="Варианти нодурусти 3" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">${t('cancel')}</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">${t('save')}</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.handleCreateExam = function (e) {
+      e.preventDefault();
+      const f = e.target;
+      const opts = [f.correct.value.trim(), f.wrong1.value.trim(), f.wrong2.value.trim(), f.wrong3.value.trim()];
+      state.exams.unshift({
+        id: 'ex_' + Date.now(),
+        title: f.title.value.trim(),
+        subject: f.subject.value.trim(),
+        classGrade: '10 "А"',
+        durationMinutes: Number(f.duration.value) || 10,
+        questions: [
+          { id: 'q_' + Date.now(), type: 'mcq', question: f.q1.value.trim(), options: opts, correctAnswer: f.correct.value.trim() }
+        ]
+      });
+      saveLocalData();
+      closeModal();
+      render();
+      showToast('Тести нав сохта шуд!');
+    };
+
+    // DIGITAL LIBRARY
+    window.openAddBookModal = function () {
+      openModal('Иловаи китоб ба Китобхонаи рақамӣ', `
+        <form onsubmit="handleAddBook(event)" class="space-y-3">
+          <input name="title" required placeholder="Номи китоб ё мавод" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          <div class="grid grid-cols-2 gap-3">
+            <input name="subject" required placeholder="Фан (масалан: Физика)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            <input name="classGrade" required placeholder="Синф (масалан: 10)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          </div>
+          <input name="author" required placeholder="Муаллиф" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          <textarea name="summary" rows="2" required placeholder="Тавсифи мухтасар..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></textarea>
+          <input type="file" name="file" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-900 file:text-white file:font-bold" />
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">${t('cancel')}</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">${t('save')}</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.handleAddBook = async function (e) {
+      e.preventDefault();
+      try {
+        const f = e.target;
+        const fileObj = f.file.files[0] ? await readFileAsDataUrl(f.file.files[0]) : null;
+        state.library.unshift({
+          id: 'b_' + Date.now(),
+          title: f.title.value.trim(),
+          subject: f.subject.value.trim(),
+          classGrade: f.classGrade.value.trim(),
+          author: f.author.value.trim(),
+          summary: f.summary.value.trim(),
+          type: fileObj ? fileObj.name.split('.').pop().toUpperCase() : 'Китоби электронӣ',
+          fileName: fileObj ? fileObj.name : `${f.title.value.trim().slice(0, 20)}.txt`,
+          fileMime: fileObj ? fileObj.mime : 'text/plain',
+          fileData: fileObj ? fileObj.data : ''
+        });
+        saveLocalData();
+        closeModal();
+        render();
+        showToast('Китоб ба китобхона илова шуд!');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+
+    window.downloadBook = function (id) {
+      const b = state.library.find(x => x.id === id);
+      if (!b) return;
+      const content = b.fileData || `${b.title}\nМуаллиф: ${b.author}\nФан: ${b.subject} (Синфи ${b.classGrade})\n\n${b.summary}`;
+      downloadFile(b.fileName || 'book.txt', content, b.fileMime || 'text/plain;charset=utf-8');
+    };
+
+    // ATTENDANCE
+    window.markAttendance = function (studentEmail, studentName, status) {
+      const today = new Date().toISOString().slice(0, 10);
+      const existing = state.attendance.find(a => a.date === today && a.studentEmail === studentEmail);
+      if (existing) {
+        existing.status = status;
+      } else {
+        state.attendance.unshift({
+          id: 'att_' + Date.now(),
+          date: today,
+          studentEmail,
+          studentName,
+          subject: state.currentUser.subject || 'Алгебра',
+          status
+        });
+      }
+      saveLocalData();
+      render();
+      showToast(`Давомоти ${studentName} сабт шуд!`);
+    };
+
+    // SCHEDULE & CALENDAR
+    window.handleAddSchedule = function (e) {
+      e.preventDefault();
+      const f = e.target;
+      state.schedule.push({
+        id: 'sch_' + Date.now(),
+        time: f.time.value.trim(),
+        subject: f.subject.value.trim(),
+        room: f.room.value.trim(),
+        teacher: f.teacher.value.trim(),
+        status: 'Дар пеш'
+      });
+      saveLocalData();
+      render();
+      showToast('Дарс ба ҷадвал илова шуд!');
+    };
+
+    window.deleteSchedule = function (id) {
+      state.schedule = state.schedule.filter(x => x.id !== id);
+      saveLocalData();
+      render();
+    };
+
+    window.handleAddCalendarEvent = function (e) {
+      e.preventDefault();
+      const f = e.target;
+      state.calendar.unshift({
+        id: 'cal_' + Date.now(),
+        date: f.date.value,
+        title: f.title.value.trim(),
+        type: f.type.value
+      });
+      saveLocalData();
+      render();
+      showToast('Рӯйдод ба тақвим илова шуд!');
+    };
+
+    // MESSAGES
+    window.handleSendMessage = function (e) {
+      e.preventDefault();
+      const text = e.target.msg.value.trim();
+      if (!text) return;
+      state.messages.push({
+        id: 'm_' + Date.now(),
+        senderEmail: state.currentUser.email,
+        senderName: state.currentUser.name,
+        recipientEmail: state.chatRecipient,
+        text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        createdAt: Date.now()
+      });
+      saveLocalData();
+      render();
+    };
+
+    // ADMIN USERS & SUBJECTS
+    window.handleAdminAddUser = async function (e) {
+      e.preventDefault();
+      if (state.currentUser.role !== 'admin') return;
+      const f = e.target;
+      const email = f.email.value.trim().toLowerCase();
+      if (state.users.some(u => u.email.toLowerCase() === email)) {
+        showToast('Ин Email аллакай мавҷуд аст!', 'error');
+        return;
+      }
+      const passHash = await hashPassword(f.password.value || '123456');
+      const role = f.role.value;
+      state.users.unshift({
+        id: 'u_' + Date.now(),
+        name: f.name.value.trim(),
+        email,
+        role,
+        classGrade: role === 'student' ? (f.extra.value.trim() || '10 "А"') : undefined,
+        subject: role === 'teacher' ? (f.extra.value.trim() || 'Алгебра') : undefined,
+        homeroomClass: role === 'teacher' && f.homeroomClass ? f.homeroomClass.value.trim() : '',
+        phone: f.phone ? f.phone.value.trim() : '',
+        avatar: f.name.value.trim().slice(0, 2).toUpperCase(),
+        passwordHash: passHash,
+        status: 'approved'
+      });
+      saveLocalData();
+      render();
+      showToast('Корбари нав бо иҷозати Директор илова шуд!');
+    };
+
+    window.handleAssignHomeroom = function (teacherId, className) {
+      if (state.currentUser.role !== 'admin') return;
+      const teacher = state.users.find(u => u.id === teacherId && u.role === 'teacher');
+      if (!teacher) return;
+      teacher.homeroomClass = className.trim();
+      saveLocalData();
+      render();
+      showToast(teacher.homeroomClass
+        ? `${teacher.name} роҳбари синфи ${teacher.homeroomClass} таъин шуд!`
+        : `Роҳбарии синф аз ${teacher.name} гирифта шуд.`);
+    };
+
+    window.openStudentDossierModal = function (studentId) {
+      const st = state.users.find(u => u.id === studentId);
+      if (!st) return;
+      const stExams = state.examHistory.filter(h => h.studentEmail === st.email || h.studentName === st.name);
+      const avgExam = stExams.length ? Math.round(stExams.reduce((s, x) => s + Number(x.scorePercent || 0), 0) / stExams.length) + '%' : '—';
+      const stAtt = state.attendance.filter(a => a.studentEmail === st.email);
+      const attRate = stAtt.length ? Math.round((stAtt.filter(a => a.status === 'present').length / stAtt.length) * 100) + '%' : '100%';
+      const canEdit = state.currentUser.role === 'admin' || (state.currentUser.role === 'teacher' && state.currentUser.homeroomClass === st.classGrade);
+
+      openModal(`Парвандаи хонанда: ${st.name}`, `
+        <div class="space-y-4 text-xs sm:text-sm">
+          <div class="flex items-center gap-3 p-4 rounded-2xl bg-blue-950 text-white">
+            <div class="w-12 h-12 rounded-2xl bg-sky-500 flex items-center justify-center font-extrabold text-base">${esc(st.avatar)}</div>
+            <div>
+              <h4 class="font-extrabold text-base">${esc(st.name)}</h4>
+              <p class="text-xs text-sky-200">Синфи ${esc(st.classGrade || '—')} • ${esc(st.email)}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+              <span class="text-[11px] text-slate-400 block">Санаи таваллуд</span>
+              <span class="font-bold">${esc(st.birthDate || 'Ворид нашудааст')}</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+              <span class="text-[11px] text-slate-400 block">Телефони хонанда</span>
+              <span class="font-bold">${esc(st.phone || 'Ворид нашудааст')}</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+              <span class="text-[11px] text-slate-400 block">Волидайн / Валӣ</span>
+              <span class="font-bold">${esc(st.parentName || 'Ворид нашудааст')}</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+              <span class="text-[11px] text-slate-400 block">Телефони волидайн</span>
+              <span class="font-bold">${esc(st.parentPhone || 'Ворид нашудааст')}</span>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+            <span class="text-[11px] text-slate-400 block">Суроғаи истиқомат</span>
+            <span class="font-bold">${esc(st.address || 'Ворид нашудааст')}</span>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/30">
+            <span class="text-[11px] text-sky-600 font-bold block">Тавсиф ва эзоҳи роҳбари синф</span>
+            <p class="mt-1 font-medium">${esc(st.homeroomNote || 'Ҳанӯз эзоҳ сабт нашудааст.')}</p>
+            ${st.updatedBy ? `<p class="text-[10px] text-slate-400 mt-2">Навсозӣ аз ҷониби: ${esc(st.updatedBy)} ${st.updatedAt ? '• ' + esc(st.updatedAt) : ''}</p>` : ''}
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="p-3 rounded-2xl bg-emerald-500/10">
+              <span class="text-[11px] text-slate-500 block">Давомот</span>
+              <span class="font-extrabold text-emerald-600 text-base">${attRate}</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-blue-500/10">
+              <span class="text-[11px] text-slate-500 block">Холи миёнаи тестҳо</span>
+              <span class="font-extrabold text-sky-600 text-base">${avgExam}</span>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            ${canEdit ? `<button onclick="openEditStudentInfoModal('${st.id}')" class="px-4 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">Таҳрири маълумот</button>` : ''}
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">Пӯшидан</button>
+          </div>
+        </div>
+      `);
+    };
+
+    window.openEditStudentInfoModal = function (studentId) {
+      const st = state.users.find(u => u.id === studentId);
+      if (!st) return;
+      openModal(`Дохил / Таҳрири маълумоти хонанда`, `
+        <form onsubmit="handleSaveStudentInfo(event, '${st.id}')" class="space-y-3.5">
+          <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/30 text-[11px] font-semibold text-sky-700 dark:text-sky-300">
+            Ҳамаи маълумоти инҷо сабтшуда мустақиман дар панели Директор дастрас мешавад.
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">Ному насаби хонанда</label>
+              <input name="name" required value="${esc(st.name)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Синф</label>
+              <input name="classGrade" required value="${esc(st.classGrade || '10 "А"')}" ${state.currentUser.role === 'teacher' ? 'readonly' : ''} class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Санаи таваллуд</label>
+              <input type="date" name="birthDate" value="${esc(st.birthDate || '')}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Телефони хонанда</label>
+              <input name="phone" value="${esc(st.phone || '')}" placeholder="+992 90 000 00 00" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Ному насаби волидайн</label>
+              <input name="parentName" value="${esc(st.parentName || '')}" placeholder="Падар ё модар" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Телефони волидайн</label>
+              <input name="parentPhone" value="${esc(st.parentPhone || '')}" placeholder="+992 93 000 00 00" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Суроғаи истиқомат</label>
+            <input name="address" value="${esc(st.address || '')}" placeholder="Шаҳр, ноҳия, кӯча..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Тавсиф, интизом ва эзоҳи роҳбари синф</label>
+            <textarea name="homeroomNote" rows="3" placeholder="Қобилият, интизом, пешрафт..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">${esc(st.homeroomNote || '')}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">${t('cancel')}</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">${t('save')}</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.handleSaveStudentInfo = function (e, studentId) {
+      e.preventDefault();
+      const f = e.target;
+      const st = state.users.find(u => u.id === studentId);
+      if (!st) return;
+      st.name = f.name.value.trim();
+      st.avatar = st.name.slice(0, 2).toUpperCase();
+      st.classGrade = f.classGrade.value.trim();
+      st.birthDate = f.birthDate.value;
+      st.phone = f.phone.value.trim();
+      st.parentName = f.parentName.value.trim();
+      st.parentPhone = f.parentPhone.value.trim();
+      st.address = f.address.value.trim();
+      st.homeroomNote = f.homeroomNote.value.trim();
+      st.updatedBy = state.currentUser.name;
+      st.updatedAt = new Date().toLocaleString('ru-RU');
+      saveLocalData();
+      closeModal();
+      render();
+      showToast('Маълумоти хонанда сабт шуд ва барои Директор дастрас аст!');
+    };
+
+    window.openAddClassStudentModal = function () {
+      const cls = state.currentUser.homeroomClass || '10 "А"';
+      openModal(`Иловаи хонанда ба синфи ${cls}`, `
+        <form onsubmit="handleHomeroomAddStudent(event)" class="space-y-3">
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+            Маълумоти хонанда фавран барои Директор дастрас мешавад ва барои иҷозати воридшавӣ ба рӯйхати заявкаҳои Директор фиристода мешавад.
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input name="name" required placeholder="Ному насаби хонанда" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+            <input name="email" type="email" required placeholder="Email (масалан: ali@edusmart.tj)" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+            <input type="date" name="birthDate" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+            <input name="phone" placeholder="Телефони хонанда" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+            <input name="parentName" placeholder="Номи волидайн" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+            <input name="parentPhone" placeholder="Телефони волидайн" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+          </div>
+          <input name="address" placeholder="Суроғаи истиқомат" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+          <textarea name="homeroomNote" rows="2" placeholder="Тавсиф ва эзоҳи роҳбари синф..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"></textarea>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">${t('cancel')}</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">Сабт ва ирсол ба Директор</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.handleHomeroomAddStudent = async function (e) {
+      e.preventDefault();
+      const f = e.target;
+      const email = f.email.value.trim().toLowerCase();
+      if (state.users.some(u => u.email.toLowerCase() === email)) {
+        showToast('Ин Email аллакай сабт шудааст!', 'error');
+        return;
+      }
+      const passHash = await hashPassword('123456');
+      state.users.unshift({
+        id: 'u_' + Date.now(),
+        name: f.name.value.trim(),
+        email,
+        role: 'student',
+        classGrade: state.currentUser.homeroomClass || '10 "А"',
+        avatar: f.name.value.trim().slice(0, 2).toUpperCase(),
+        passwordHash: passHash,
+        status: 'pending',
+        requestedAt: new Date().toLocaleString('ru-RU'),
+        birthDate: f.birthDate.value,
+        phone: f.phone.value.trim(),
+        parentName: f.parentName.value.trim(),
+        parentPhone: f.parentPhone.value.trim(),
+        address: f.address.value.trim(),
+        homeroomNote: f.homeroomNote.value.trim(),
+        updatedBy: state.currentUser.name,
+        updatedAt: new Date().toLocaleString('ru-RU')
+      });
+      saveLocalData();
+      closeModal();
+      render();
+      showToast('Хонанда илова шуд! Маълумот ба Директор ирсол гардид.');
+    };
+
+    window.handleDirectorDecision = function (id, decision) {
+      if (state.currentUser.role !== 'admin') return;
+      const target = state.users.find(u => u.id === id);
+      if (!target) return;
+      if (target.id === state.currentUser.id) {
+        showToast('Ҳолати худро тағйир додан мумкин нест!', 'error');
+        return;
+      }
+      target.status = decision; // 'approved' | 'rejected'
+      saveLocalData();
+      render();
+      if (decision === 'approved') {
+        showToast(`Дастрасӣ барои ${target.name} тасдиқ шуд!`);
+      } else {
+        showToast(`Дархости ${target.name} рад / масдуд карда шуд.`, 'error');
+      }
+    };
+
+    window.handleAdminDeleteUser = function (id) {
+      if (state.currentUser && state.currentUser.id === id) {
+        showToast('Ҳисоби фаъоли худро нест кардан мумкин нест!', 'error');
+        return;
+      }
+      state.users = state.users.filter(u => u.id !== id);
+      saveLocalData();
+      render();
+      showToast('Корбар хориҷ карда шуд.');
+    };
+
+    window.handleAddSubject = function (e) {
+      e.preventDefault();
+      const f = e.target;
+      state.subjects.push({
+        id: 'sub_' + Date.now(),
+        name: f.name.value.trim(),
+        teacher: f.teacher.value.trim(),
+        classGrade: f.classGrade.value.trim()
+      });
+      saveLocalData();
+      render();
+      showToast('Фанни нав илова шуд!');
+    };
+
+    // PROFILE UPDATE
+    window.handleUpdateProfile = async function (e) {
+      e.preventDefault();
+      const f = e.target;
+      const newName = f.name.value.trim();
+      const newPass = f.newPassword.value;
+      if (!newName) return;
+      state.currentUser.name = newName;
+      state.currentUser.avatar = newName.slice(0, 2).toUpperCase();
+      if (newPass && newPass.length >= 4) {
+        state.currentUser.passwordHash = await hashPassword(newPass);
+      }
+      state.users = state.users.map(u => u.id === state.currentUser.id ? { ...state.currentUser } : u);
+      saveLocalData();
+      render();
+      showToast('Профил бо муваффақият навсозӣ шуд!');
+    };
+
+    // AI LEARNING ASSISTANT (GEMINI API + SMART FALLBACK)
+    window.sendAiPrompt = async function (customPrompt) {
+      const inputEl = document.getElementById('ai-input');
+      const prompt = (customPrompt || (inputEl ? inputEl.value : '')).trim();
+      if (!prompt || state.aiLoading) return;
+      if (inputEl && !customPrompt) inputEl.value = '';
+
+      state.aiMessages.push({ role: 'user', text: prompt });
+      state.aiLoading = true;
+      render();
+
+      try {
+        const apiKey = state.aiApiKey.trim();
+        if (apiKey) {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              systemInstruction: { parts: [{ text: 'You are EduSmart AI Learning Assistant for a Tajik school platform. Answer clearly in Tajik or Russian (matching the user).' }] }
+            })
+          });
+          if (!res.ok) throw new Error('API Error');
+          const data = await res.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!reply) throw new Error('Empty reply');
+          state.aiMessages.push({ role: 'ai', text: reply });
+        } else {
+          throw new Error('No key configured');
+        }
+      } catch (err) {
+        // Intelligent built-in pedagogical assistant when API key is not entered
+        const low = prompt.toLowerCase();
+        let reply = '';
+        if (low.includes('x²') || low.includes('муодила') || low.includes('уравн')) {
+          reply = 'Ҳалли қадам ба қадами муодилаи квадратии x² - 5x + 6 = 0:\n\n1) Коэффитсиентҳо: a = 1, b = -5, c = 6\n2) Дискриминант: D = b² - 4ac = (-5)² - 4·1·6 = 25 - 24 = 1\n3) Решаҳо:\n   • x₁ = (5 + 1) / 2 = 3\n   • x₂ = (5 - 1) / 2 = 2\n\nҶавоб: x₁ = 3, x₂ = 2.';
+        } else if (low.includes('нақша') || low.includes('план')) {
+          reply = 'Нақшаи дарс (45 дақиқа):\n• Қисми ташкилӣ ва санҷиши вазифа (7 дақ)\n• Шарҳи мавзӯи нав бо мисолҳои амалӣ (15 дақ)\n• Кори гурӯҳӣ ва машқҳо (15 дақ)\n• Ҷамъбаст ва баҳогузорӣ (8 дақ)';
+        } else if (low.includes('тест') || low.includes('савол')) {
+          reply = 'Намунаи 3 саволи тестӣ:\n1. Пойтахти Тоҷикистон кадом шаҳр аст? (Душанбе)\n2. Формулаи қувва дар физика? (F = m·a)\n3. Қимати √144 ба чанд баробар аст? (12)';
+        } else {
+          reply = 'Шарҳи соддаи мавзӯъ:\n• Аввал таърифи асосӣ ва формулаи калидиро фаҳмед.\n• Сипас онро дар 2-3 мисоли оддӣ татбиқ кунед.\n• Агар хоҳед ба Gemini API-и воқеӣ пайваст шавед, дар болои саҳифаи AI калиди API-и худро ворид намоед.';
+        }
+        state.aiMessages.push({ role: 'ai', text: reply });
+      } finally {
+        state.aiLoading = false;
+        render();
+        const chatBox = document.getElementById('ai-chat-scroll');
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    };
+
+    // =========================================================================
+    // 8. VIEW RENDERERS
+    // =========================================================================
+    function renderAuthScreen() {
+      return `
+        <div class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-blue-50 to-sky-100 dark:from-slate-950 dark:via-slate-900 dark:to-blue-950">
+          <div class="w-full max-w-md rounded-3xl p-7 bg-white/95 dark:bg-slate-900 border border-blue-100 dark:border-slate-800 shadow-2xl fade-in">
+            <div class="flex items-center justify-between mb-6">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-950 via-blue-800 to-sky-500 text-white flex items-center justify-center shadow-lg">
+                  <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h1 class="text-xl font-extrabold text-blue-950 dark:text-white">${t('brand')}</h1>
+                  <p class="text-[11px] text-slate-500">${t('subtitle')}</p>
+                </div>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="toggleLang()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700">${state.lang.toUpperCase()}</button>
+                <button onclick="toggleDarkMode()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700">
+                  <i data-lucide="${state.darkMode ? 'sun' : 'moon'}" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <h2 class="text-lg font-extrabold mb-1">${state.authMode === 'login' ? t('login_title') : t('register_title')}</h2>
+            <p class="text-xs text-slate-500 mb-5">${t('demo_hint')}</p>
+
+            ${state.authError ? `<div class="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 text-xs font-bold">${esc(state.authError)}</div>` : ''}
+            ${state.authNotice ? `<div class="mb-4 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-bold">${esc(state.authNotice)}</div>` : ''}
+
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+              ${state.authMode === 'register' ? `
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] font-semibold">
+                  Танҳо Директор иҷозати воридшавӣ медиҳад. Пас аз сабти ном дархости шумо ба Директор ирсол мегардад.
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">${t('full_name')}</label>
+                  <input name="fullName" required placeholder="Масалан: Сомон Раҳимов" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-bold mb-1">${t('select_role')}</label>
+                    <select name="role" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                      <option value="student">${t('role_student')}</option>
+                      <option value="teacher">${t('role_teacher')}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Синф ё Фан</label>
+                    <input name="extraInfo" placeholder='10 "А" / Физика' class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                  </div>
+                </div>
+              ` : `
+                <div class="grid grid-cols-3 gap-2 text-[11px] font-bold">
+                  <button type="button" onclick="document.getElementById('login-email').value='admin@edusmart.tj'" class="py-2 rounded-xl bg-blue-50 dark:bg-slate-800 text-blue-900 dark:text-sky-400">Директор</button>
+                  <button type="button" onclick="document.getElementById('login-email').value='firdavs@edusmart.tj'" class="py-2 rounded-xl bg-blue-50 dark:bg-slate-800 text-blue-900 dark:text-sky-400">${t('role_teacher')}</button>
+                  <button type="button" onclick="document.getElementById('login-email').value='amir@edusmart.tj'" class="py-2 rounded-xl bg-blue-50 dark:bg-slate-800 text-blue-900 dark:text-sky-400">${t('role_student')}</button>
+                </div>
+              `}
+
+              <div>
+                <label class="block text-xs font-bold mb-1">${t('email')}</label>
+                <input id="login-email" name="email" type="email" required value="${state.authMode === 'login' ? 'admin@edusmart.tj' : ''}" placeholder="email@edusmart.tj" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">${t('password')}</label>
+                <input name="password" type="password" required value="${state.authMode === 'login' ? '123456' : ''}" placeholder="******" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-950 via-blue-800 to-sky-600 text-white font-bold text-sm shadow-lg">
+                ${state.authMode === 'login' ? t('login_btn') : 'Ирсоли заявка ба Директор'}
+              </button>
+            </form>
+
+            <button onclick="toggleAuthMode()" class="w-full mt-4 text-xs font-bold text-sky-600 hover:underline">
+              ${state.authMode === 'login' ? 'Ҳисоб надоред? Бақайдгирӣ' : 'Аллакай ҳисоб доред? Воридшавӣ'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      const u = state.currentUser;
+
+      // =======================================================================
+      // A. DIRECTOR (ADMIN) DASHBOARD — ACCESS CONTROL & SCHOOL OVERVIEW
+      // =======================================================================
+      if (u.role === 'admin') {
+        const pendingUsers = state.users.filter(x => x.status === 'pending');
+        const approvedStudents = state.users.filter(x => x.role === 'student' && x.status === 'approved').length;
+        const approvedTeachers = state.users.filter(x => x.role === 'teacher' && x.status === 'approved').length;
+
+        return `
+          <div class="space-y-6 fade-in">
+            <!-- Director Hero -->
+            <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-900 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div class="space-y-1.5">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-400/30">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Панели Директори мактаб • Назорати пурраи дастрасӣ
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold">${t('welcome')}, ${esc(u.name)}!</h1>
+                <p class="text-xs sm:text-sm text-blue-100/90 max-w-xl">
+                  Айни ҳол ${pendingUsers.length} дархости нав (заявка) барои иҷозати воридшавӣ мунтазири тасдиқи шумост.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="setTab('users')" class="px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-2">
+                  <i data-lucide="user-check" class="w-4 h-4"></i> Заявкаҳо (${pendingUsers.length})
+                </button>
+                <button onclick="setTab('reports')" class="px-4 py-2.5 rounded-2xl bg-white/15 border border-white/25 text-white font-bold text-xs sm:text-sm">
+                  ${t('nav_reports')}
+                </button>
+              </div>
+            </div>
+
+            <!-- Director KPIs -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="rounded-3xl p-5 bg-white dark:bg-slate-900 border-2 ${pendingUsers.length ? 'border-amber-400' : 'border-slate-200/80 dark:border-slate-800'} shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Заявкаҳои мунтазир</p>
+                <p class="text-2xl font-extrabold mt-2 text-amber-500">${pendingUsers.length}</p>
+              </div>
+              <div class="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Хонандагони фаъол</p>
+                <p class="text-2xl font-extrabold mt-2 text-blue-950 dark:text-white">${approvedStudents}</p>
+              </div>
+              <div class="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Омӯзгорони фаъол</p>
+                <p class="text-2xl font-extrabold mt-2 text-sky-600">${approvedTeachers}</p>
+              </div>
+              <div class="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Фанҳои таълимӣ</p>
+                <p class="text-2xl font-extrabold mt-2 text-emerald-600">${state.subjects.length}</p>
+              </div>
+            </div>
+
+            <!-- Pending Applications Instant Approval Card -->
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-amber-400/50 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+                  <h3 class="font-extrabold text-base">${t('pending_requests')}</h3>
+                </div>
+                <button onclick="setTab('users')" class="text-xs font-bold text-sky-600">Идоракунии пурра</button>
+              </div>
+              ${pendingUsers.length ? `
+                <div class="space-y-3">
+                  ${pendingUsers.map(p => `
+                    <div class="p-4 rounded-2xl bg-amber-500/5 border border-amber-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="font-extrabold text-sm">${esc(p.name)}</span>
+                          <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-blue-900 text-white">${t('role_' + p.role)}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">${esc(p.email)} • ${p.role === 'student' ? 'Синфи ' + esc(p.classGrade || '10 "А"') : 'Фан: ' + esc(p.subject || 'Умумӣ')} • ${esc(p.requestedAt || 'Имрӯз')}</p>
+                      </div>
+                      <div class="flex gap-2 shrink-0">
+                        <button onclick="handleDirectorDecision('${p.id}','approved')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">${t('approve')}</button>
+                        <button onclick="handleDirectorDecision('${p.id}','rejected')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">${t('reject')}</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<p class="text-xs text-slate-500">Ҳамаи дархостҳои воридшавӣ баррасӣ шудаанд.</p>`}
+            </div>
+
+            <!-- School Chart & Announcements -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-7 rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <h3 class="font-extrabold text-base mb-1">Самаранокии умумии мактаб (%)</h3>
+                <p class="text-xs text-slate-500 mb-4">Нишондиҳандаи миёнаи ҳамаи синфҳо</p>
+                <div class="h-60 w-full"><canvas id="progress-chart"></canvas></div>
+              </div>
+              <div class="lg:col-span-5 rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-extrabold text-base">${t('school_announcements')}</h3>
+                  <button onclick="openModal('Эълони расмии Директор', '<form onsubmit=\\'publishAnnouncement(event)\\' class=\\'space-y-3\\'><input name=\\'title\\' required placeholder=\\'Сарлавҳа...\\' class=\\'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm\\' /><textarea name=\\'content\\' rows=\\'3\\' required placeholder=\\'Матни эълон...\\' class=\\'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm\\'></textarea><button type=\\'submit\\' class=\\'w-full py-2.5 rounded-xl bg-blue-900 text-white font-bold text-xs\\'>Нашр кардан</button></form>')" class="px-3 py-1.5 rounded-xl bg-blue-900 text-white text-xs font-bold">+ Эълон</button>
+                </div>
+                <div class="space-y-3">
+                  ${state.announcements.slice(0, 3).map(a => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                      <span class="text-[10px] font-bold text-sky-600">${esc(a.date)} • ${esc(a.author)}</span>
+                      <h4 class="font-bold text-sm mt-1">${esc(a.title)}</h4>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // =======================================================================
+      // B. TEACHER DASHBOARD — MY SUBJECT, GRADING QUEUE & CLASS SCHEDULE
+      // =======================================================================
+      if (u.role === 'teacher') {
+        const myLessons = state.lessons.filter(l => l.teacher === u.name || l.subject === u.subject);
+        const toGrade = state.assignments.filter(a => a.status === 'submitted');
+        const activeStudents = state.users.filter(x => x.role === 'student' && x.status === 'approved').length;
+        const myClassStudents = u.homeroomClass
+          ? state.users.filter(x => x.role === 'student' && x.classGrade === u.homeroomClass)
+          : [];
+
+        return `
+          <div class="space-y-6 fade-in">
+            <!-- Teacher Hero -->
+            <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-blue-950 via-blue-800 to-cyan-700 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-sky-200">
+                    <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i> Кабинети Омӯзгор • Фан: ${esc(u.subject || 'Таълимӣ')}
+                  </span>
+                  ${u.homeroomClass ? `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30">
+                      <i data-lucide="users" class="w-3.5 h-3.5"></i> Роҳбари синфи ${esc(u.homeroomClass)} (${myClassStudents.length} хонанда)
+                    </span>
+                  ` : ''}
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold">${t('welcome')}, ${esc(u.name)}!</h1>
+                <p class="text-xs sm:text-sm text-blue-100/90 max-w-xl">
+                  Шумо ${myLessons.length} дарси нашршуда ва ${toGrade.length} кори хонагии мунтазири баҳогузорӣ доред.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                ${u.homeroomClass ? `<button onclick="setTab('myclass')" class="px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md">Синфи ман (${esc(u.homeroomClass)})</button>` : ''}
+                <button onclick="openAddLessonModal()" class="px-4 py-2.5 rounded-2xl bg-white text-blue-950 font-bold text-xs sm:text-sm shadow-md">+ Иловаи дарс</button>
+                <button onclick="setTab('attendance')" class="px-4 py-2.5 rounded-2xl bg-sky-500/25 border border-white/25 text-white font-bold text-xs sm:text-sm">Журнали давомот</button>
+              </div>
+            </div>
+
+            <!-- Teacher KPIs -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Дарсҳои ман</p>
+                <p class="text-2xl font-extrabold mt-2 text-blue-950 dark:text-white">${myLessons.length}</p>
+              </div>
+              <div class="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Барои баҳогузорӣ</p>
+                <p class="text-2xl font-extrabold mt-2 text-amber-500">${toGrade.length}</p>
+              </div>
+              <div class="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Хонандагони синф</p>
+                <p class="text-2xl font-extrabold mt-2 text-sky-600">${activeStudents}</p>
+              </div>
+              <div class="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Тестҳои фаъол</p>
+                <p class="text-2xl font-extrabold mt-2 text-emerald-600">${state.exams.length}</p>
+              </div>
+            </div>
+
+            <!-- Grading Queue & Class Progress -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-6 rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-extrabold text-base">Корҳои супоридашуда барои санҷиш</h3>
+                  <button onclick="setTab('assignments')" class="text-xs font-bold text-sky-600">Ҳамааш</button>
+                </div>
+                ${toGrade.length ? `
+                  <div class="space-y-3">
+                    ${toGrade.map(a => `
+                      <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
+                        <div class="flex justify-between text-xs font-bold">
+                          <span class="text-sky-600">${esc(a.subject)} • ${esc(a.studentName)}</span>
+                          <span class="text-slate-400">${esc(a.deadline)}</span>
+                        </div>
+                        <p class="font-bold text-sm">${esc(a.title)}</p>
+                        <p class="text-xs text-slate-500">${esc(a.submissionText)}</p>
+                        <div class="flex items-center gap-2 pt-1">
+                          <span class="text-[11px] font-bold">Баҳо гузоштан:</span>
+                          ${[5, 4, 3].map(g => `<button onclick="gradeAssignment('${a.id}', ${g})" class="px-2.5 py-1 rounded-lg bg-blue-900 text-white text-xs font-bold">${g}</button>`).join('')}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : `<p class="text-xs text-slate-500">Ҳамаи корҳои супоридашуда баҳогузорӣ шудаанд!</p>`}
+              </div>
+
+              <div class="lg:col-span-6 rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <h3 class="font-extrabold text-base mb-1">Пешрафти синф аз фанни ${esc(u.subject || 'таълимӣ')}</h3>
+                <p class="text-xs text-slate-500 mb-4">Динамикаи азхудкунии хонандагон (%)</p>
+                <div class="h-60 w-full"><canvas id="progress-chart"></canvas></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // =======================================================================
+      // C. STUDENT DASHBOARD — PERSONAL SCHEDULE, GRADES, ATTENDANCE & EXAMS
+      // =======================================================================
+      const myPendingTasks = state.assignments.filter(a => a.status === 'pending');
+      const myGradedTasks = state.assignments.filter(a => a.status === 'graded' && a.grade);
+      const gpa = myGradedTasks.length ? (myGradedTasks.reduce((s, a) => s + a.grade, 0) / myGradedTasks.length).toFixed(2) : '4.85';
+      const myAtt = state.attendance.filter(a => a.studentEmail === u.email);
+      const myAttRate = myAtt.length ? Math.round((myAtt.filter(a => a.status === 'present').length / myAtt.length) * 100) : 100;
+      const myExams = state.examHistory.filter(h => h.studentEmail === u.email || h.studentName === u.name);
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- Student Hero -->
+          <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-blue-950 via-blue-900 to-sky-600 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div class="space-y-1.5">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-sky-200">
+                <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Кабинети Хонанда • Синфи ${esc(u.classGrade || '10 "А"')}
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold">${t('welcome')}, ${esc(u.name)}!</h1>
+              <p class="text-xs sm:text-sm text-blue-100/90 max-w-xl">
+                Имрӯз ${state.schedule.length} дарс дар ҷадвал ва ${myPendingTasks.length} вазифаи хонагии иҷронашуда доред.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="setTab('ai')" class="px-4 py-2.5 rounded-2xl bg-white text-blue-950 font-bold text-xs sm:text-sm shadow-md flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-sky-600"></i> ${t('nav_ai')}
+              </button>
+              <button onclick="setTab('exams')" class="px-4 py-2.5 rounded-2xl bg-sky-500/25 border border-white/25 text-white font-bold text-xs sm:text-sm">
+                ${t('nav_exams')}
+              </button>
+            </div>
+          </div>
+
+          <!-- Student KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">${t('gpa')}</p>
+              <p class="text-2xl font-extrabold mt-2 text-blue-950 dark:text-white">${gpa} / 5</p>
+            </div>
+            <div class="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">${t('attendance')}</p>
+              <p class="text-2xl font-extrabold mt-2 text-sky-600">${myAttRate}%</p>
+            </div>
+            <div class="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">${t('upcoming_tasks')}</p>
+              <p class="text-2xl font-extrabold mt-2 text-amber-500">${myPendingTasks.length}</p>
+            </div>
+            <div class="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">Имтиҳонҳои супоридаам</p>
+              <p class="text-2xl font-extrabold mt-2 text-emerald-600">${myExams.length}</p>
+            </div>
+          </div>
+
+          <!-- Schedule & Personal Chart -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-extrabold text-base">${t('today_schedule')}</h3>
+                <button onclick="setTab('calendar')" class="text-xs font-bold text-sky-600">Ҳамааш</button>
+              </div>
+              <div class="space-y-2.5">
+                ${state.schedule.map(s => `
+                  <div class="p-3.5 rounded-2xl border ${s.status === 'Ҳозир' ? 'border-sky-500 bg-sky-500/10' : 'border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40'} flex items-center justify-between gap-2">
+                    <div>
+                      <span class="text-[11px] font-extrabold text-sky-600">${esc(s.time)}</span>
+                      <p class="font-bold text-sm">${esc(s.subject)}</p>
+                      <p class="text-[11px] text-slate-500">${esc(s.teacher)} • ${esc(s.room)}</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-blue-900 text-white">${esc(s.status)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <h3 class="font-extrabold text-base mb-1">Пешрафти шахсии ман</h3>
+              <p class="text-xs text-slate-500 mb-4">Натиҷаҳои 6 ҳафтаи охир (%)</p>
+              <div class="h-60 w-full"><canvas id="progress-chart"></canvas></div>
+            </div>
+          </div>
+
+          <!-- My Exam Results & School Announcements -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-extrabold text-base">${t('exam_results')}</h3>
+                <button onclick="setTab('exams')" class="text-xs font-bold text-sky-600">Тестҳо</button>
+              </div>
+              <div class="space-y-3">
+                ${myExams.length ? myExams.slice(0, 4).map(h => `
+                  <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                    <div class="flex justify-between text-xs font-bold">
+                      <span>${esc(h.subject)}</span>
+                      <span class="text-emerald-600">${h.scorePercent}% (${h.correct}/${h.total})</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">${esc(h.examTitle)} • ${esc(h.date)}</p>
+                    <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 mt-2 overflow-hidden">
+                      <div class="h-full bg-gradient-to-r from-blue-900 to-sky-500" style="width:${h.scorePercent}%"></div>
+                    </div>
+                  </div>
+                `).join('') : '<p class="text-xs text-slate-500">Шумо ҳанӯз ягон имтиҳон насупоридаед.</p>'}
+              </div>
+            </div>
+
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <h3 class="font-extrabold text-base mb-4">${t('school_announcements')}</h3>
+              <div class="space-y-3">
+                ${state.announcements.slice(0, 4).map(a => `
+                  <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                    <div class="flex justify-between items-center text-[11px]">
+                      <span class="px-2 py-0.5 rounded-lg bg-blue-900 text-white font-bold">${esc(a.tag)}</span>
+                      <span class="text-slate-400">${esc(a.date)}</span>
+                    </div>
+                    <h4 class="font-bold text-sm mt-1.5">${esc(a.title)}</h4>
+                    <p class="text-xs text-slate-500 mt-1">${esc(a.content)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCourses() {
+      const subjects = ['Ҳама', ...Array.from(new Set(state.lessons.map(l => l.subject)))];
+      const list = state.lessonSubjectFilter === 'Ҳама' ? state.lessons : state.lessons.filter(l => l.subject === state.lessonSubjectFilter);
+      const canAdd = state.currentUser.role === 'teacher' || state.currentUser.role === 'admin';
+
+      return `
+        <div class="space-y-5 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              ${subjects.map(s => `
+                <button onclick="state.lessonSubjectFilter='${esc(s)}';render()" class="px-3.5 py-2 rounded-xl text-xs font-bold ${state.lessonSubjectFilter === s ? 'bg-blue-900 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">${esc(s)}</button>
+              `).join('')}
+            </div>
+            ${canAdd ? `<button onclick="openAddLessonModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-900 to-sky-600 text-white text-xs font-bold shadow-md">+ Иловаи дарс</button>` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${list.map(l => `
+              <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex justify-between items-center mb-2">
+                    <span class="px-3 py-1 rounded-xl text-xs font-extrabold bg-sky-500/15 text-sky-600">${esc(l.subject)}</span>
+                    <span class="text-[11px] text-slate-400 font-bold">${esc(l.type)}</span>
+                  </div>
+                  <h3 class="text-base font-extrabold">${esc(l.title)}</h3>
+                  <p class="text-xs text-slate-500 mt-2 line-clamp-2">${esc(l.description)}</p>
+                </div>
+                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500">${esc(l.teacher)} • ${esc(l.date)}</span>
+                  <div class="flex gap-2">
+                    <button onclick="previewLesson('${l.id}')" class="px-3.5 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">${t('preview')}</button>
+                    <button onclick="downloadLessonFile('${l.id}')" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700" title="${t('download')}">
+                      <i data-lucide="download" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAssignments() {
+      const u = state.currentUser;
+      return `
+        <div class="space-y-5 fade-in">
+          <div class="flex items-center justify-between">
+            <p class="text-xs sm:text-sm text-slate-500">Супоридани онлайн ва баҳогузории вазифаҳои хонагӣ</p>
+            ${u.role === 'teacher' ? `<button onclick="openAddAssignmentModal()" class="px-4 py-2.5 rounded-xl bg-blue-900 text-white text-xs font-bold">+ Вазифаи нав</button>` : ''}
+          </div>
+          <div class="space-y-4">
+            ${state.assignments.map(a => `
+              <div class="rounded-3xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-sky-500/15 text-sky-600">${esc(a.subject)}</span>
+                    <span class="text-xs text-slate-400">Мӯҳлат: ${esc(a.deadline)}</span>
+                  </div>
+                  <h3 class="text-base font-extrabold">${esc(a.title)}</h3>
+                  ${a.submissionText ? `<p class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs"><b>Ҷавоб (${esc(a.studentName)}):</b> ${esc(a.submissionText)}</p>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <span class="px-3 py-1.5 rounded-xl text-xs font-bold ${a.status === 'graded' ? 'bg-emerald-500/15 text-emerald-600' : a.status === 'submitted' ? 'bg-sky-500/15 text-sky-600' : 'bg-amber-500/15 text-amber-600'}">
+                    ${t(a.status)} ${a.grade ? '• ' + a.grade + '/5' : ''}
+                  </span>
+                  ${u.role === 'student' && a.status === 'pending' ? `
+                    <button onclick="openSubmitAssignmentModal('${a.id}')" class="px-4 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">Супоридани кор</button>
+                  ` : ''}
+                  ${u.role === 'teacher' && a.status !== 'pending' ? `
+                    <div class="flex gap-1">
+                      ${[5, 4, 3].map(g => `<button onclick="gradeAssignment('${a.id}', ${g})" class="w-8 h-8 rounded-xl text-xs font-extrabold border ${a.grade === g ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-300 dark:border-slate-700'}">${g}</button>`).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExams() {
+      if (state.activeExam) {
+        const ex = state.activeExam;
+        if (state.examResult) {
+          const r = state.examResult;
+          return `
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg space-y-5 fade-in">
+              <div class="p-6 rounded-2xl bg-gradient-to-r from-blue-950 to-sky-700 text-white flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p class="text-xs text-sky-200 font-bold">Натиҷаи ниҳоӣ</p>
+                  <h3 class="text-3xl font-extrabold mt-1">${r.scorePercent}% (${r.correct} аз ${r.total})</h3>
+                </div>
+                <button onclick="closeActiveExam()" class="px-5 py-2.5 rounded-xl bg-white text-blue-950 font-bold text-xs">Бозгашт ба рӯйхат</button>
+              </div>
+              <div class="space-y-3">
+                ${r.details.map((d, idx) => `
+                  <div class="p-4 rounded-2xl border ${d.isCorrect ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-rose-500/40 bg-rose-500/10'}">
+                    <p class="font-bold text-sm">${idx + 1}. ${esc(d.question)}</p>
+                    <p class="text-xs mt-1">Ҷавоби шумо: <b>${esc(d.userAns || '—')}</b> • Ҷавоби дуруст: <b class="text-emerald-600">${esc(d.correctAnswer)}</b></p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg space-y-6 fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+              <div>
+                <span class="text-xs font-extrabold text-sky-600">${esc(ex.subject)}</span>
+                <h3 class="text-lg font-extrabold">${esc(ex.title)}</h3>
+              </div>
+              <div class="px-4 py-2 rounded-2xl bg-rose-500/10 text-rose-600 font-extrabold text-sm">
+                ${t('time_left')}: <span id="exam-timer-val">${formatTimer(state.examSecondsLeft)}</span>
+              </div>
+            </div>
+            <div class="space-y-5">
+              ${ex.questions.map((q, idx) => `
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+                  <p class="font-bold text-sm mb-3">${idx + 1}. ${esc(q.question)}</p>
+                  ${q.type === 'mcq' ? `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      ${q.options.map(opt => `
+                        <button type="button" onclick="setExamAnswer('${q.id}', '${esc(opt)}')" class="p-3 rounded-xl border text-left text-xs font-semibold ${state.examAnswers[q.id] === opt ? 'bg-blue-900 text-white border-blue-900' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${esc(opt)}</button>
+                      `).join('')}
+                    </div>
+                  ` : `
+                    <input type="text" value="${esc(state.examAnswers[q.id] || '')}" oninput="setExamAnswer('${q.id}', this.value)" placeholder="Ҷавобро нависед..." class="w-full sm:w-72 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm" />
+                  `}
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex justify-between pt-2">
+              <button onclick="closeActiveExam()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">${t('cancel')}</button>
+              <button onclick="finishExam()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-900 to-sky-600 text-white font-bold text-xs shadow-lg">${t('finish_exam')}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold">Тестҳо ва имтиҳонҳои дастрас</h3>
+            ${state.currentUser.role === 'teacher' ? `<button onclick="openCreateExamModal()" class="px-4 py-2.5 rounded-xl bg-blue-900 text-white text-xs font-bold">+ Тести нав</button>` : ''}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${state.exams.map(ex => `
+              <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex justify-between text-xs font-bold">
+                    <span class="px-3 py-1 rounded-xl bg-sky-500/15 text-sky-600">${esc(ex.subject)}</span>
+                    <span class="text-slate-400">${ex.durationMinutes} дақ • ${ex.questions.length} савол</span>
+                  </div>
+                  <h4 class="text-base font-extrabold mt-3">${esc(ex.title)}</h4>
+                </div>
+                <button onclick="startExam('${ex.id}')" class="mt-5 w-full py-3 rounded-2xl bg-gradient-to-r from-blue-900 to-sky-600 text-white font-bold text-xs shadow-md">${t('start_exam')}</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+            <h4 class="font-extrabold text-sm mb-4">Таърихи имтиҳонҳо</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-400">
+                    <th class="pb-2">Имтиҳон</th>
+                    <th class="pb-2">Фан</th>
+                    <th class="pb-2">Сана</th>
+                    <th class="pb-2">Натиҷа</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${state.examHistory.map(h => `
+                    <tr>
+                      <td class="py-3 font-bold">${esc(h.examTitle)}</td>
+                      <td class="py-3">${esc(h.subject)}</td>
+                      <td class="py-3 text-slate-500">${esc(h.date)}</td>
+                      <td class="py-3"><span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 font-extrabold">${h.scorePercent}%</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLibrary() {
+      const q = state.libraryQuery.toLowerCase();
+      const filtered = state.library.filter(b =>
+        b.title.toLowerCase().includes(q) || b.subject.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)
+      );
+      const canAdd = state.currentUser.role === 'teacher' || state.currentUser.role === 'admin';
+
+      return `
+        <div class="space-y-5 fade-in">
+          <div class="flex flex-wrap gap-3 justify-between items-center">
+            <input type="text" value="${esc(state.libraryQuery)}" oninput="state.libraryQuery=this.value;render()" placeholder="Ҷустуҷӯи китоб, фан ё муаллиф..." class="flex-1 min-w-[220px] max-w-md px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm" />
+            ${canAdd ? `<button onclick="openAddBookModal()" class="px-4 py-2.5 rounded-xl bg-blue-900 text-white text-xs font-bold">+ Иловаи китоб</button>` : ''}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${filtered.map(b => `
+              <div class="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-2">
+                    <span class="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-600">${esc(b.subject)}</span>
+                    <span class="text-slate-400">Синфи ${esc(b.classGrade)}</span>
+                  </div>
+                  <h4 class="font-extrabold text-sm">${esc(b.title)}</h4>
+                  <p class="text-[11px] text-slate-500 mt-1">${esc(b.author)}</p>
+                  <p class="text-xs text-slate-500 mt-2 line-clamp-2">${esc(b.summary)}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <span class="text-[11px] text-slate-400">${esc(b.type)}</span>
+                  <button onclick="downloadBook('${b.id}')" class="px-3.5 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">${t('download')}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAttendance() {
+      const students = state.users.filter(u => u.role === 'student' && u.status === 'approved');
+      const isTeacher = state.currentUser.role === 'teacher' || state.currentUser.role === 'admin';
+      const today = new Date().toISOString().slice(0, 10);
+      const visibleRecords = isTeacher
+        ? state.attendance
+        : state.attendance.filter(a => a.studentEmail === state.currentUser.email);
+
+      return `
+        <div class="space-y-6 fade-in">
+          ${isTeacher ? `
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+              <h3 class="font-extrabold text-base mb-4">Журнали давомоти имрӯз (${today})</h3>
+              <div class="space-y-3">
+                ${students.map(st => {
+                  const rec = state.attendance.find(a => a.date === today && a.studentEmail === st.email);
+                  const cur = rec ? rec.status : '';
+                  return `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p class="font-bold text-sm">${esc(st.name)}</p>
+                        <p class="text-[11px] text-slate-500">${esc(st.classGrade || '10 "А"')}</p>
+                      </div>
+                      <div class="flex gap-1.5 text-xs font-bold">
+                        <button onclick="markAttendance('${esc(st.email)}','${esc(st.name)}','present')" class="px-3 py-1.5 rounded-xl ${cur === 'present' ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">Ҳозир</button>
+                        <button onclick="markAttendance('${esc(st.email)}','${esc(st.name)}','late')" class="px-3 py-1.5 rounded-xl ${cur === 'late' ? 'bg-amber-500 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">Дер монд</button>
+                        <button onclick="markAttendance('${esc(st.email)}','${esc(st.name)}','absent')" class="px-3 py-1.5 rounded-xl ${cur === 'absent' ? 'bg-rose-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">Ғоиб</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+            <h3 class="font-extrabold text-base mb-4">${isTeacher ? 'Таърихи давомоти синф' : 'Давомоти шахсии ман'}</h3>
+            <div class="space-y-2">
+              ${visibleRecords.length ? visibleRecords.map(a => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 flex items-center justify-between text-xs">
+                  <div>
+                    <span class="font-bold">${esc(a.studentName)}</span>
+                    <span class="text-slate-400 ml-2">${esc(a.date)} • ${esc(a.subject)}</span>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg font-bold ${a.status === 'present' ? 'bg-emerald-500/15 text-emerald-600' : a.status === 'late' ? 'bg-amber-500/15 text-amber-600' : 'bg-rose-500/15 text-rose-600'}">
+                    ${a.status === 'present' ? 'Ҳозир' : a.status === 'late' ? 'Дер монд' : 'Ғоиб'}
+                  </span>
+                </div>
+              `).join('') : '<p class="text-xs text-slate-500">Ҳанӯз сабти давомот вуҷуд надорад.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAI() {
+      return `
+        <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col h-[75vh] fade-in">
+          <div class="p-4 sm:p-5 bg-gradient-to-r from-blue-950 via-blue-900 to-sky-700 text-white flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-extrabold text-base">EduSmart AI Learning Assistant</h3>
+              <p class="text-[11px] text-sky-200">Ҳалли масъалаҳо • Шарҳи мавзӯъҳо • Нақшаи дарс</p>
+            </div>
+            <input type="password" value="${esc(state.aiApiKey)}" onchange="state.aiApiKey=this.value;showToast('Калиди Gemini API сабт шуд')" placeholder="Gemini API Key (ихтиёрӣ)" class="px-3 py-1.5 rounded-xl bg-white/15 border border-white/25 text-xs text-white placeholder:text-sky-200 outline-none w-48" />
+          </div>
+
+          <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex gap-2 overflow-x-auto bg-slate-50 dark:bg-slate-900/50">
+            <button onclick="sendAiPrompt('Муодилаи x² - 5x + 6 = 0 -ро қадам ба қадам ҳал кун')" class="shrink-0 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">Ҳалли x² - 5x + 6 = 0</button>
+            <button onclick="sendAiPrompt('Барои синфи 10 нақшаи дарс соз')" class="shrink-0 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">Нақшаи дарс</button>
+            <button onclick="sendAiPrompt('3 саволи тестӣ эҷод кун')" class="shrink-0 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">Тести машқӣ</button>
+          </div>
+
+          <div id="ai-chat-scroll" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
+            ${state.aiMessages.map(m => `
+              <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm whitespace-pre-line leading-relaxed ${m.role === 'user' ? 'bg-blue-900 text-white rounded-br-none' : 'bg-slate-100 dark:bg-slate-800 rounded-bl-none'}">
+                  ${esc(m.text)}
+                </div>
+              </div>
+            `).join('')}
+            ${state.aiLoading ? `<div class="text-xs font-bold text-sky-600 animate-pulse">AI посух омода карда истодааст...</div>` : ''}
+          </div>
+
+          <form onsubmit="event.preventDefault(); sendAiPrompt();" class="p-3 sm:p-4 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+            <input id="ai-input" type="text" placeholder="${t('ai_placeholder')}" class="flex-1 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
+            <button type="submit" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-blue-900 to-sky-600 text-white font-bold text-xs">Ирсол</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderMessages() {
+      const others = state.users.filter(u => u.email !== state.currentUser.email);
+      const visible = state.messages.filter(m => {
+        if (state.chatRecipient === 'all') return m.recipientEmail === 'all';
+        return (m.senderEmail === state.currentUser.email && m.recipientEmail === state.chatRecipient) ||
+               (m.senderEmail === state.chatRecipient && m.recipientEmail === state.currentUser.email);
+      });
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 fade-in">
+          <div class="lg:col-span-4 rounded-3xl p-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2">
+            <button onclick="state.chatRecipient='all';render()" class="w-full text-left p-3 rounded-2xl text-xs font-bold ${state.chatRecipient === 'all' ? 'bg-blue-900 text-white' : 'bg-slate-50 dark:bg-slate-800'}">Чати умумии мактаб</button>
+            ${others.map(u => `
+              <button onclick="state.chatRecipient='${esc(u.email)}';render()" class="w-full text-left p-3 rounded-2xl text-xs font-bold flex items-center gap-2.5 ${state.chatRecipient === u.email ? 'bg-blue-900 text-white' : 'bg-slate-50 dark:bg-slate-800'}">
+                <span class="w-7 h-7 rounded-xl bg-sky-500 text-white flex items-center justify-center text-[10px]">${esc(u.avatar)}</span>
+                <span>${esc(u.name)}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="lg:col-span-8 rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col h-[65vh]">
+            <div class="flex-1 overflow-y-auto space-y-3 pr-1">
+              ${visible.length ? visible.map(m => `
+                <div class="p-3.5 rounded-2xl border ${m.senderEmail === state.currentUser.email ? 'bg-blue-900 text-white border-blue-900 ml-8' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 mr-8'}">
+                  <div class="flex justify-between text-[10px] opacity-80 font-bold mb-1">
+                    <span>${esc(m.senderName)}</span>
+                    <span>${esc(m.time)}</span>
+                  </div>
+                  <p class="text-xs sm:text-sm">${esc(m.text)}</p>
+                </div>
+              `).join('') : '<p class="text-xs text-slate-400 text-center mt-10">Ҳанӯз паёме нест. Паёми аввалинро нависед!</p>'}
+            </div>
+            <form onsubmit="handleSendMessage(event)" class="mt-4 flex gap-2">
+              <input name="msg" required placeholder="Паёми худро нависед..." class="flex-1 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <button type="submit" class="px-5 py-2.5 rounded-2xl bg-blue-900 text-white text-xs font-bold">Ирсол</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCalendar() {
+      const canEdit = state.currentUser.role === 'admin' || state.currentUser.role === 'teacher';
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 fade-in">
+          <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
+            <h3 class="font-extrabold text-base">Ҷадвали дарсҳо</h3>
+            ${canEdit ? `
+              <form onsubmit="handleAddSchedule(event)" class="grid grid-cols-2 gap-2">
+                <input name="time" required placeholder="08:00 - 08:45" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                <input name="subject" required placeholder="Фан" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                <input name="room" required placeholder="Утоқ" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                <input name="teacher" required placeholder="Омӯзгор" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                <button type="submit" class="col-span-2 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">+ Илова ба ҷадвал</button>
+              </form>
+            ` : ''}
+            <div class="space-y-2.5">
+              ${state.schedule.map(s => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between text-xs">
+                  <div>
+                    <span class="font-extrabold text-sky-600">${esc(s.time)}</span>
+                    <p class="font-bold text-sm">${esc(s.subject)}</p>
+                    <p class="text-slate-500">${esc(s.teacher)} • ${esc(s.room)}</p>
+                  </div>
+                  ${canEdit ? `<button onclick="deleteSchedule('${s.id}')" class="p-2 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
+            <h3 class="font-extrabold text-base">Тақвими рӯйдодҳо</h3>
+            ${canEdit ? `
+              <form onsubmit="handleAddCalendarEvent(event)" class="grid grid-cols-2 gap-2">
+                <input type="date" name="date" required value="2026-12-20" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                <select name="type" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+                  <option>Имтиҳон</option><option>Олимпиада</option><option>Чорабинӣ</option>
+                </select>
+                <input name="title" required placeholder="Номи рӯйдод..." class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                <button type="submit" class="col-span-2 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">+ Иловаи рӯйдод</button>
+              </form>
+            ` : ''}
+            <div class="space-y-2.5">
+              ${state.calendar.map(c => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50">
+                  <span class="text-[11px] font-extrabold text-sky-600">${esc(c.date)} • ${esc(c.type)}</span>
+                  <p class="font-bold text-sm mt-0.5">${esc(c.title)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminUsers() {
+      const pendingUsers = state.users.filter(u => u.status === 'pending');
+      const teachers = state.users.filter(u => u.role === 'teacher' && u.status !== 'pending');
+      const students = state.users.filter(u => u.role === 'student' && u.status !== 'pending');
+      const allClasses = ['Ҳама', ...Array.from(new Set(state.users.filter(u => u.role === 'student' && u.classGrade).map(u => u.classGrade)))];
+
+      const q = (state.adminSearchQuery || '').toLowerCase();
+      const filteredStudents = students.filter(s => {
+        const matchClass = state.adminClassFilter === 'Ҳама' || s.classGrade === state.adminClassFilter;
+        const matchQ = !q || s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q) || (s.parentName || '').toLowerCase().includes(q);
+        return matchClass && matchQ;
+      });
+      const filteredTeachers = teachers.filter(tc =>
+        !q || tc.name.toLowerCase().includes(q) || tc.email.toLowerCase().includes(q) || (tc.subject || '').toLowerCase().includes(q)
+      );
+
+      const tabBtn = (id, label, count, accent) => `
+        <button onclick="state.adminUserTab='${id}';render()" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold transition-all ${
+          state.adminUserTab === id
+            ? 'bg-blue-900 text-white shadow-md'
+            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+        }">
+          <span>${label}</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${accent ? 'bg-amber-400 text-slate-950' : 'bg-sky-500/20 text-sky-600 dark:text-sky-300'}">${count}</span>
+        </button>
+      `;
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- SEPARATE DIRECTOR TABS: REQUESTS | TEACHERS | STUDENTS -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              ${tabBtn('requests', 'Заявкаҳо', pendingUsers.length, pendingUsers.length > 0)}
+              ${tabBtn('teachers', 'Омӯзгорон', teachers.length, false)}
+              ${tabBtn('students', 'Хонандагон', students.length, false)}
+            </div>
+            ${state.adminUserTab !== 'requests' ? `
+              <input type="text" value="${esc(state.adminSearchQuery)}" oninput="state.adminSearchQuery=this.value;render()" placeholder="Ҷустуҷӯ аз рӯи ном, фан ё волидайн..." class="w-full sm:w-64 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs" />
+            ` : ''}
+          </div>
+
+          ${state.adminUserTab === 'requests' ? `
+            <!-- 1. PENDING REQUESTS TAB -->
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border-2 ${pendingUsers.length ? 'border-amber-400' : 'border-slate-200/80 dark:border-slate-800'} space-y-4">
+              <div>
+                <h3 class="font-extrabold text-base">${t('pending_requests')} (${pendingUsers.length})</h3>
+                <p class="text-xs text-slate-500">Танҳо пас аз тасдиқи Директор хонанда ё омӯзгор метавонад ба платформа ворид шавад.</p>
+              </div>
+              ${pendingUsers.length ? `
+                <div class="space-y-3">
+                  ${pendingUsers.map(u => `
+                    <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="font-extrabold text-sm">${esc(u.name)}</span>
+                          <span class="px-2.5 py-0.5 rounded-lg bg-blue-900 text-white text-[10px] font-bold">${t('role_' + u.role)}</span>
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                          ${esc(u.email)} • ${u.role === 'student' ? 'Синф: ' + esc(u.classGrade || '10 "А"') : 'Фан: ' + esc(u.subject || 'Умумӣ')} • Сана: ${esc(u.requestedAt || 'Имрӯз')}
+                        </p>
+                        ${u.updatedBy ? `<p class="text-[11px] text-sky-600 font-semibold mt-0.5">Пешниҳод аз ҷониби роҳбари синф: ${esc(u.updatedBy)}</p>` : ''}
+                      </div>
+                      <div class="flex gap-2 shrink-0">
+                        ${u.role === 'student' ? `<button onclick="openStudentDossierModal('${u.id}')" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">Маълумот</button>` : ''}
+                        <button onclick="handleDirectorDecision('${u.id}','approved')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">${t('approve')}</button>
+                        <button onclick="handleDirectorDecision('${u.id}','rejected')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">${t('reject')}</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<p class="text-xs text-slate-500">Айни ҳол ягон дархости нав дар интизорӣ нест.</p>`}
+            </div>
+          ` : ''}
+
+          ${state.adminUserTab === 'teachers' ? `
+            <!-- 2. TEACHERS MANAGEMENT TAB -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <form onsubmit="handleAdminAddUser(event)" class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                <h3 class="font-extrabold text-base">Иловаи омӯзгори нав</h3>
+                <input type="hidden" name="role" value="teacher" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input name="name" required placeholder="Ному насаби омӯзгор" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                  <input name="email" type="email" required placeholder="Email" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                  <input name="extra" required placeholder="Фан (масалан: Алгебра)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                  <input name="homeroomClass" placeholder='Роҳбари синф (ихтиёрӣ: 10 "А")' class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                  <input name="phone" placeholder="Телефон (+992...)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                  <input name="password" type="password" value="123456" placeholder="Рамз" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-900 text-white text-xs font-bold">+ Иловаи омӯзгор</button>
+              </form>
+
+              <form onsubmit="handleAddSubject(event)" class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                <h3 class="font-extrabold text-base">Идоракунии фанҳо ва синфҳо</h3>
+                <input name="name" required placeholder="Номи фан (масалан: Биология)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                <div class="grid grid-cols-2 gap-2">
+                  <input name="teacher" required placeholder="Омӯзгор" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                  <input name="classGrade" required value='10 "А"' placeholder="Синф" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-600 text-white text-xs font-bold">+ Иловаи фан</button>
+              </form>
+            </div>
+
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 overflow-x-auto">
+              <h3 class="font-extrabold text-base mb-4">Рӯйхати омӯзгорон ва таъини роҳбарони синф (${filteredTeachers.length})</h3>
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-400">
+                    <th class="pb-2">Омӯзгор</th>
+                    <th class="pb-2">Фан</th>
+                    <th class="pb-2">Роҳбарии синф</th>
+                    <th class="pb-2">Ҳолат</th>
+                    <th class="pb-2 text-right">Амал</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${filteredTeachers.map(tc => `
+                    <tr>
+                      <td class="py-3">
+                        <p class="font-bold">${esc(tc.name)}</p>
+                        <p class="text-[11px] text-slate-400">${esc(tc.email)} ${tc.phone ? '• ' + esc(tc.phone) : ''}</p>
+                      </td>
+                      <td class="py-3 font-semibold">${esc(tc.subject || '—')}</td>
+                      <td class="py-3">
+                        <select onchange="handleAssignHomeroom('${tc.id}', this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+                          <option value="" ${!tc.homeroomClass ? 'selected' : ''}>Роҳбар нест</option>
+                          <option value='10 "А"' ${tc.homeroomClass === '10 "А"' ? 'selected' : ''}>Синфи 10 "А"</option>
+                          <option value='10 "Б"' ${tc.homeroomClass === '10 "Б"' ? 'selected' : ''}>Синфи 10 "Б"</option>
+                          <option value='11 "А"' ${tc.homeroomClass === '11 "А"' ? 'selected' : ''}>Синфи 11 "А"</option>
+                          <option value='9 "А"' ${tc.homeroomClass === '9 "А"' ? 'selected' : ''}>Синфи 9 "А"</option>
+                        </select>
+                      </td>
+                      <td class="py-3">
+                        <span class="px-2.5 py-1 rounded-lg font-bold ${tc.status === 'approved' ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-600'}">
+                          ${tc.status === 'approved' ? t('status_approved') : t('status_rejected')}
+                        </span>
+                      </td>
+                      <td class="py-3 text-right space-x-1">
+                        <button onclick="handleDirectorDecision('${tc.id}', '${tc.status === 'approved' ? 'rejected' : 'approved'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${tc.status === 'approved' ? 'bg-amber-500/15 text-amber-600' : 'bg-emerald-600 text-white'}">
+                          ${tc.status === 'approved' ? 'Масдуд' : 'Иҷозат'}
+                        </button>
+                        <button onclick="handleAdminDeleteUser('${tc.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 align-middle"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
+
+          ${state.adminUserTab === 'students' ? `
+            <!-- 3. STUDENTS MANAGEMENT TAB (WITH HOMEROOM DATA VISIBLE TO DIRECTOR) -->
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-extrabold text-base">Базаи умумии хонандагон (${filteredStudents.length})</h3>
+                  <p class="text-xs text-slate-500">Ҳамаи маълумоте, ки роҳбарони синф дохил мекунанд, инҷо барои Директор дастрас аст.</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${allClasses.map(cls => `
+                    <button onclick="state.adminClassFilter='${esc(cls)}';render()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.adminClassFilter === cls ? 'bg-blue-900 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${esc(cls)}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-400">
+                      <th class="pb-2">Хонанда</th>
+                      <th class="pb-2">Синф</th>
+                      <th class="pb-2">Волидайн ва телефон</th>
+                      <th class="pb-2">Эзоҳи роҳбари синф</th>
+                      <th class="pb-2">Ҳолат</th>
+                      <th class="pb-2 text-right">Амал</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    ${filteredStudents.map(st => `
+                      <tr>
+                        <td class="py-3">
+                          <p class="font-bold">${esc(st.name)}</p>
+                          <p class="text-[11px] text-slate-400">${esc(st.phone || st.email)}</p>
+                        </td>
+                        <td class="py-3"><span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-600 font-bold">${esc(st.classGrade || '—')}</span></td>
+                        <td class="py-3">
+                          <p class="font-semibold">${esc(st.parentName || '—')}</p>
+                          <p class="text-[11px] text-slate-400">${esc(st.parentPhone || '')}</p>
+                        </td>
+                        <td class="py-3 max-w-[200px]">
+                          <p class="truncate text-slate-600 dark:text-slate-300" title="${esc(st.homeroomNote || '')}">${esc(st.homeroomNote || 'Ворид нашудааст')}</p>
+                        </td>
+                        <td class="py-3">
+                          <span class="px-2.5 py-1 rounded-lg font-bold ${st.status === 'approved' ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-600'}">
+                            ${st.status === 'approved' ? t('status_approved') : t('status_rejected')}
+                          </span>
+                        </td>
+                        <td class="py-3 text-right space-x-1 whitespace-nowrap">
+                          <button onclick="openStudentDossierModal('${st.id}')" class="px-2.5 py-1 rounded-lg bg-blue-900 text-white text-[11px] font-bold">Парванда</button>
+                          <button onclick="handleDirectorDecision('${st.id}', '${st.status === 'approved' ? 'rejected' : 'approved'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${st.status === 'approved' ? 'bg-amber-500/15 text-amber-600' : 'bg-emerald-600 text-white'}">
+                            ${st.status === 'approved' ? 'Масдуд' : 'Иҷозат'}
+                          </button>
+                          <button onclick="handleAdminDeleteUser('${st.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 align-middle"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <form onsubmit="handleAdminAddUser(event)" class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
+              <h3 class="font-extrabold text-base">Иловаи мустақими хонанда</h3>
+              <input type="hidden" name="role" value="student" />
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                <input name="name" required placeholder="Ному насаби хонанда" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                <input name="email" type="email" required placeholder="Email" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                <input name="extra" required value='10 "А"' placeholder='Синф (10 "А")' class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                <input name="password" type="password" value="123456" placeholder="Рамз" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-900 text-white text-xs font-bold">+ Иловаи хонанда</button>
+            </form>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderHomeroomClass() {
+      const u = state.currentUser;
+      const cls = u.homeroomClass;
+      if (!cls) {
+        return `<div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-500">Ба шумо ҳанӯз роҳбарии ягон синф вобаста карда нашудааст. Директор метавонад онро дар панели омӯзгорон таъин намояд.</div>`;
+      }
+      const classStudents = state.users.filter(x => x.role === 'student' && x.classGrade === cls);
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="rounded-3xl p-6 bg-gradient-to-r from-blue-950 via-blue-900 to-sky-700 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30">
+                <i data-lucide="users" class="w-3.5 h-3.5"></i> Роҳбари синфи ${esc(cls)}
+              </span>
+              <h3 class="text-xl sm:text-2xl font-extrabold mt-2">Маълумоти хонандагони синфи ${esc(cls)}</h3>
+              <p class="text-xs text-sky-100 mt-1">Ҳамаи маълумоти инҷо дохилшуда мустақиман барои Директори мактаб дастрас мешавад.</p>
+            </div>
+            <button onclick="openAddClassStudentModal()" class="px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md shrink-0">
+              + Иловаи хонандаи синф
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${classStudents.length ? classStudents.map(st => `
+              <div class="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+                <div class="space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                      <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-950 to-sky-500 text-white font-extrabold text-sm flex items-center justify-center">${esc(st.avatar)}</div>
+                      <div>
+                        <h4 class="font-extrabold text-sm sm:text-base">${esc(st.name)}</h4>
+                        <p class="text-[11px] text-slate-400">${esc(st.email)}</p>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${st.status === 'approved' ? 'bg-emerald-500/15 text-emerald-600' : 'bg-amber-500/15 text-amber-600'}">
+                      ${st.status === 'approved' ? 'Фаъол' : 'Интизори Директор'}
+                    </span>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                      <span class="text-[10px] text-slate-400 block">Санаи таваллуд</span>
+                      <span class="font-bold">${esc(st.birthDate || '—')}</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                      <span class="text-[10px] text-slate-400 block">Тел. хонанда</span>
+                      <span class="font-bold">${esc(st.phone || '—')}</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                      <span class="text-[10px] text-slate-400 block">Волидайн</span>
+                      <span class="font-bold">${esc(st.parentName || '—')}</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                      <span class="text-[10px] text-slate-400 block">Тел. волидайн</span>
+                      <span class="font-bold">${esc(st.parentPhone || '—')}</span>
+                    </div>
+                  </div>
+
+                  <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 text-xs">
+                    <span class="text-[10px] text-slate-400 block">Суроға: ${esc(st.address || '—')}</span>
+                    <p class="mt-1 text-slate-600 dark:text-slate-300"><b>Эзоҳ:</b> ${esc(st.homeroomNote || 'Ҳанӯз эзоҳ ворид нашудааст')}</p>
+                  </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <button onclick="openStudentDossierModal('${st.id}')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">Парванда</button>
+                  <button onclick="openEditStudentInfoModal('${st.id}')" class="px-4 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">Дохил / Таҳрири маълумот</button>
+                </div>
+              </div>
+            `).join('') : `<p class="text-xs text-slate-500">Дар синфи ${esc(cls)} ҳанӯз хонанда сабт нашудааст.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReports() {
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-extrabold text-base">Омор ва ҳисоботи таълимӣ</h3>
+            <button onclick="exportClassReportCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-2 shadow-md">
+              <i data-lucide="download" class="w-4 h-4"></i> Содирот ба Excel (CSV)
+            </button>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+              <h4 class="font-bold text-sm mb-4">Холи миёна аз рӯи фанҳо (%)</h4>
+              <div class="h-64"><canvas id="subject-chart"></canvas></div>
+            </div>
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
+              <h4 class="font-bold text-sm">Нишондиҳандаҳои умумии мактаб</h4>
+              <div class="p-4 rounded-2xl bg-sky-500/10 flex justify-between text-xs font-bold">
+                <span>Шумораи умумии корбарон</span><span>${state.users.length}</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-emerald-500/10 flex justify-between text-xs font-bold">
+                <span>Дарсҳои нашршуда</span><span>${state.lessons.length}</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-blue-900/10 flex justify-between text-xs font-bold">
+                <span>Имтиҳонҳои супоридашуда</span><span>${state.examHistory.length}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProfile() {
+      const u = state.currentUser;
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 fade-in">
+          <form onsubmit="handleUpdateProfile(event)" class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-950 to-sky-500 text-white font-extrabold text-lg flex items-center justify-center">${esc(u.avatar)}</div>
+              <div>
+                <h3 class="font-extrabold text-base">${esc(u.name)}</h3>
+                <p class="text-xs text-sky-600 font-bold">${t('role_' + u.role)} • ${esc(u.email)}</p>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">${t('full_name')}</label>
+              <input name="name" value="${esc(u.name)}" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Рамзи нав (ихтиёрӣ)</label>
+              <input name="newPassword" type="password" placeholder="Агар иваз кардан хоҳед..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-900 text-white text-xs font-bold">${t('save')}</button>
+          </form>
+
+          <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
+            <h3 class="font-extrabold text-base">${t('certificates')}</h3>
+            <div class="p-5 rounded-2xl border-2 border-dashed border-sky-400/60 bg-sky-500/5 space-y-2">
+              <span class="text-[10px] font-extrabold uppercase text-sky-600">Сертификати расмии EduSmart</span>
+              <h4 class="font-extrabold text-sm">Хатми бомуваффақияти курси «Алгебра ва Асосҳои анализ»</h4>
+              <p class="text-xs text-slate-500">Дода шуд ба: <b>${esc(u.name)}</b></p>
+              <button onclick="downloadFile('EduSmart_Certificate.txt', 'СЕРТИФИКАТИ РАСМИИ EDUSMART\\nДода шуд ба: ${esc(u.name)}\\nКурс: Алгебра ва Асосҳои анализ\\nСана: 08.12.2026')" class="mt-2 px-4 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">${t('download')}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettings() {
+      return `
+        <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 max-w-xl space-y-5 fade-in">
+          <h3 class="font-extrabold text-base">${t('nav_settings')}</h3>
+          <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <p class="font-bold text-sm">Dark / Light Mode</p>
+              <p class="text-xs text-slate-500">Ивази ранги пасзаминаи платформа</p>
+            </div>
+            <button onclick="toggleDarkMode()" class="px-4 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">${state.darkMode ? 'Light Mode' : 'Dark Mode'}</button>
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="font-bold text-sm">Забони интерфейс</p>
+              <p class="text-xs text-slate-500">Тоҷикӣ / Русский</p>
+            </div>
+            <button onclick="toggleLang()" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">${state.lang === 'tj' ? 'Тоҷикӣ' : 'Русский'}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHelp() {
+      return `
+        <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3 fade-in">
+          <h3 class="font-extrabold text-base">${t('nav_help')}</h3>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-xs sm:text-sm">
+            <b>1. Чӣ тавр вазифаи хонагиро супорем?</b><br/>Ба бахши «Вазифаҳои хонагӣ» ворид шуда, тугмаи «Супоридани кор»-ро пахш кунед.
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-xs sm:text-sm">
+            <b>2. Чӣ тавр нақши Омӯзгор ё Маъмуриятро санҷем?</b><br/>Дар қисмати болоии панели чап тугмаҳои Хонанда / Омӯзгор / Маъмурият мавҷуданд.
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAbout() {
+      return `
+        <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3 fade-in">
+          <h3 class="font-extrabold text-base">${t('nav_about')}</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <b>EduSmart</b> — платформаи ягонаи рақамии таълимӣ барои хонандагон, омӯзгорон ва маъмурияти мактабҳо мебошад. Система тамоми раванди таълим, китобхона, имтиҳонҳои онлайн, давомот ва Ёрдамчии AI-ро муттаҳид месозад.
+          </p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. CHARTS INITIALIZATION & MAIN RENDER LOOP
+    // =========================================================================
+    function initCharts() {
+      if (progressChartInstance) { progressChartInstance.destroy(); progressChartInstance = null; }
+      if (subjectChartInstance) { subjectChartInstance.destroy(); subjectChartInstance = null; }
+      if (typeof Chart === 'undefined') return;
+
+      const textColor = state.darkMode ? '#94a3b8' : '#64748b';
+      const gridColor = state.darkMode ? '#1e293b' : '#e2e8f0';
+
+      const progCanvas = document.getElementById('progress-chart');
+      if (progCanvas) {
+        progressChartInstance = new Chart(progCanvas, {
+          type: 'line',
+          data: {
+            labels: ['Ҳафтаи 1', 'Ҳафтаи 2', 'Ҳафтаи 3', 'Ҳафтаи 4', 'Ҳафтаи 5', 'Ҳафтаи 6'],
+            datasets: [{
+              label: 'Самаранокӣ (%)',
+              data: [84, 88, 86, 92, 95, 96],
+              borderColor: '#0284c7',
+              backgroundColor: 'rgba(2, 132, 199, 0.18)',
+              fill: true,
+              tension: 0.35,
+              borderWidth: 3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { min: 60, max: 100, ticks: { color: textColor }, grid: { color: gridColor } },
+              x: { ticks: { color: textColor }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      const subCanvas = document.getElementById('subject-chart');
+      if (subCanvas) {
+        subjectChartInstance = new Chart(subCanvas, {
+          type: 'bar',
+          data: {
+            labels: ['Алгебра', 'Физика', 'IT', 'Химия', 'Англисӣ'],
+            datasets: [{
+              label: 'Холи миёна (%)',
+              data: [94, 89, 97, 86, 92],
+              backgroundColor: '#0284c7',
+              borderRadius: 10
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { min: 0, max: 100, ticks: { color: textColor }, grid: { color: gridColor } },
+              x: { ticks: { color: textColor }, grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    function render() {
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      const app = document.getElementById('app');
+      if (!app) return;
+
+      if (!state.currentUser) {
+        app.innerHTML = renderAuthScreen();
+        if (window.lucide) window.lucide.createIcons();
+        return;
+      }
+
+      const u = state.currentUser;
+      const pendingCount = state.users.filter(x => x.status === 'pending').length;
+      const navItems = [
+        { id: 'dashboard', icon: 'layout-dashboard', label: t('nav_dashboard'), roles: ['student', 'teacher', 'admin'] },
+        { id: 'users', icon: 'user-check', label: t('nav_users'), roles: ['admin'], badge: pendingCount > 0 ? pendingCount : null },
+        { id: 'myclass', icon: 'users', label: `${t('nav_myclass')} ${u.homeroomClass ? '(' + u.homeroomClass + ')' : ''}`, roles: u.role === 'teacher' && u.homeroomClass ? ['teacher'] : [] },
+        { id: 'courses', icon: 'book-open', label: t('nav_courses'), roles: ['student', 'teacher', 'admin'] },
+        { id: 'assignments', icon: 'file-text', label: t('nav_assignments'), roles: ['student', 'teacher'] },
+        { id: 'exams', icon: 'file-question', label: t('nav_exams'), roles: ['student', 'teacher'] },
+        { id: 'library', icon: 'library', label: t('nav_library'), roles: ['student', 'teacher', 'admin'] },
+        { id: 'attendance', icon: 'check-circle-2', label: t('nav_attendance'), roles: ['student', 'teacher', 'admin'] },
+        { id: 'ai', icon: 'sparkles', label: t('nav_ai'), roles: ['student', 'teacher', 'admin'] },
+        { id: 'messages', icon: 'message-square', label: t('nav_messages'), roles: ['student', 'teacher', 'admin'] },
+        { id: 'calendar', icon: 'calendar', label: t('nav_calendar'), roles: ['student', 'teacher', 'admin'] },
+        { id: 'reports', icon: 'bar-chart-3', label: t('nav_reports'), roles: ['teacher', 'admin'] },
+        { id: 'profile', icon: 'user', label: t('nav_profile'), roles: ['student', 'teacher', 'admin'] },
+        { id: 'settings', icon: 'settings', label: t('nav_settings'), roles: ['student', 'teacher', 'admin'] },
+        { id: 'help', icon: 'help-circle', label: t('nav_help'), roles: ['student', 'teacher', 'admin'] },
+        { id: 'about', icon: 'info', label: t('nav_about'), roles: ['student', 'teacher', 'admin'] }
+      ].filter(item => item.roles.includes(u.role));
+
+      const sidebarContent = `
+        <div class="p-5 flex items-center gap-3 border-b border-slate-200/70 dark:border-slate-800">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-950 via-blue-800 to-sky-500 text-white flex items-center justify-center shadow-md">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="font-extrabold text-lg text-blue-950 dark:text-white block leading-none">${t('brand')}</span>
+            <span class="text-[10px] font-semibold text-sky-600">${t('subtitle')}</span>
+          </div>
+        </div>
+        <div class="px-4 pt-3">
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-[10px] font-bold">
+            ${['student', 'teacher', 'admin'].map(r => `
+              <button onclick="switchRoleQuick('${r}')" class="py-1.5 rounded-lg ${u.role === r ? 'bg-blue-900 text-white' : 'text-slate-500'}">${t('role_' + r)}</button>
+            `).join('')}
+          </div>
+        </div>
+        <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-1">
+          ${navItems.map(item => `
+            <button onclick="setTab('${item.id}')" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${state.activeTab === item.id ? 'bg-blue-900 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-slate-800'}">
+              <div class="flex items-center gap-3 min-w-0">
+                <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+                <span class="truncate">${item.label}</span>
+              </div>
+              ${item.badge ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950">${item.badge}</span>` : ''}
+            </button>
+          `).join('')}
+        </nav>
+        <div class="p-3 border-t border-slate-200/70 dark:border-slate-800">
+          <button onclick="logoutUser()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30">
+            <i data-lucide="log-out" class="w-4 h-4"></i> ${t('logout')}
+          </button>
+        </div>
+      `;
+
+      let mainView = '';
+      switch (state.activeTab) {
+        case 'courses': mainView = renderCourses(); break;
+        case 'assignments': mainView = renderAssignments(); break;
+        case 'exams': mainView = renderExams(); break;
+        case 'library': mainView = renderLibrary(); break;
+        case 'attendance': mainView = renderAttendance(); break;
+        case 'ai': mainView = renderAI(); break;
+        case 'messages': mainView = renderMessages(); break;
+        case 'calendar': mainView = renderCalendar(); break;
+        case 'users': mainView = renderAdminUsers(); break;
+        case 'myclass': mainView = renderHomeroomClass(); break;
+        case 'reports': mainView = renderReports(); break;
+        case 'profile': mainView = renderProfile(); break;
+        case 'settings': mainView = renderSettings(); break;
+        case 'help': mainView = renderHelp(); break;
+        case 'about': mainView = renderAbout(); break;
+        default: mainView = renderDashboard();
+      }
+
+      const activeLabel = (navItems.find(n => n.id === state.activeTab) || navItems[0]).label;
+
+      app.innerHTML = `
+        <div class="min-h-screen flex">
+          <!-- Desktop Sidebar -->
+          <aside class="hidden lg:flex flex-col w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800">
+            ${sidebarContent}
+          </aside>
+
+          <!-- Mobile Drawer -->
+          ${state.mobileMenuOpen ? `
+            <div class="fixed inset-0 z-50 lg:hidden flex">
+              <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm" onclick="state.mobileMenuOpen=false;render()"></div>
+              <div class="relative w-72 max-w-[85vw] h-full bg-white dark:bg-slate-900 flex flex-col shadow-2xl">
+                ${sidebarContent}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Content Area -->
+          <div class="flex-1 flex flex-col min-w-0">
+            <header class="sticky top-0 z-30 h-16 px-4 sm:px-6 bg-white/85 dark:bg-slate-900/85 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <button onclick="state.mobileMenuOpen=true;render()" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700">
+                  <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <h2 class="font-extrabold text-sm sm:text-base truncate text-blue-950 dark:text-white">${esc(activeLabel)}</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleLang()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">${state.lang === 'tj' ? 'ТОҶ' : 'РУС'}</button>
+                <button onclick="toggleDarkMode()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                  <i data-lucide="${state.darkMode ? 'sun' : 'moon'}" class="w-4 h-4"></i>
+                </button>
+                <button onclick="setTab('profile')" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-700">
+                  <span class="w-7 h-7 rounded-lg bg-gradient-to-tr from-blue-950 to-sky-500 text-white text-[11px] font-bold flex items-center justify-center">${esc(u.avatar)}</span>
+                  <span class="hidden sm:inline text-xs font-bold">${esc(u.name.split(' ')[0])}</span>
+                </button>
+              </div>
+            </header>
+
+            <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+              ${mainView}
+            </main>
+          </div>
+        </div>
+      `;
+
+      if (window.lucide) window.lucide.createIcons();
+      initCharts();
+    }
+
+    // Boot Application
+    ensureSeedPasswordHashes().then(() => render());
+  </script>
+</body>
+</html>
